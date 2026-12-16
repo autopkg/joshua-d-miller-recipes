@@ -9,10 +9,9 @@ Every app has three recipes:
 - `.munki` imports it into Munki.
 - `.pkg` builds an installer package.
 
-All parent recipes and processors live in this repo, so no other recipe repos need to be added. Two exceptions:
+All parent recipes and processors live in this repo, so no other recipe repos need to be added. IBM QnA is the BigFix agent imported under another name, so it reuses `HCL/BigFix.download` and has no recipes of its own.
 
-- **Amazon Music** has no `.pkg` recipe. Amazon ships only an installer app.
-- **IBM QnA** is the BigFix agent imported under another name, so it reuses `HCL/BigFix.download`.
+Amazon Music, Logi Options+ and Adobe Creative Cloud only ship vendor installer apps. Their `.pkg` recipes build a package with no payload: the vendor installer is bundled with it and a postinstall script runs it silently. Amazon's installer is Intel-only, so its package installs Rosetta on Apple silicon first if needed.
 
 Shared processors
 -----------------
@@ -33,5 +32,7 @@ Automated checks
 - **Every Monday, and on manual runs:** runs every download, munki and pkg recipe. A manual run can be limited to recipes whose path contains some text.
 - **Failures:** a scheduled run that fails opens an issue titled "Weekly recipe check is failing", or comments on the open one. The issue closes itself once a full run passes.
 - **Summary:** each run's summary shows a ✅/❌ table.
+
+`.github/workflows/test-install.yml` is a manual helper. It builds one `.pkg` recipe, installs the package on the runner and lists what landed in `/Applications`.
 
 `.github/workflows/inspect-signature.yml` is a manual helper. It runs one download recipe and prints the `codesign`/`pkgutil` details of what it fetched. Use it when a vendor changes its signing identity.

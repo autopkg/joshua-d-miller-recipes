@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Description</key>
+	<string>Downloads the latest Logi Options+ and imports it into Munki.</string>
+	<key>Identifier</key>
+	<string>com.github.joshua-d-miller.autopkg.munki.LogiOptionsPlus</string>
+	<key>Input</key>
+	<dict>
+		<key>MUNKI_REPO_SUBDIR</key>
+		<string>apps/logitech</string>
+		<key>NAME</key>
+		<string>Logi Options+</string>
+		<key>pkginfo</key>
+		<dict>
+			<key>catalogs</key>
+			<array>
+				<string>testing</string>
+			</array>
+			<key>category</key>
+			<string>Peripherals</string>
+			<key>developer</key>
+			<string>Logitech</string>
+			<key>description</key>
+			<string>Logi Options+ customises Logitech mice, keyboards and other devices.</string>
+			<key>display_name</key>
+			<string>Logi Options+</string>
+			<key>name</key>
+			<string>LogiOptionsPlus</string>
+			<key>unattended_install</key>
+			<true/>
+			<key>installs</key>
+			<array>
+				<dict>
+					<key>type</key>
+					<string>application</string>
+					<key>path</key>
+					<string>/Applications/logioptionsplus.app</string>
+					<key>CFBundleShortVersionString</key>
+					<string>%version%</string>
+					<key>version_comparison_key</key>
+					<string>CFBundleShortVersionString</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>MinimumVersion</key>
+	<string>2.3</string>
+	<key>ParentRecipe</key>
+	<string>com.github.joshua-d-miller.pkg.LogiOptionsPlus</string>
+	<key>Process</key>
+	<array>
+		<dict>
+			<key>Processor</key>
+			<string>MunkiImporter</string>
+			<key>Arguments</key>
+			<dict>
+				<key>pkg_path</key>
+				<string>%pkg_path%</string>
+				<key>repo_subdirectory</key>
+				<string>%MUNKI_REPO_SUBDIR%</string>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>
