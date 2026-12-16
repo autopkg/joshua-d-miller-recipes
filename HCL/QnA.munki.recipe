@@ -3,15 +3,15 @@
 <plist version="1.0">
 <dict>
     <key>Description</key>
-    <string>Downloads the latest HCL BigFix client, which includes QnA, and imports it into Munki under the QnA name. (BigFix was IBM's until HCL bought it in 2019; NAME stays "IBM QnA" so existing Munki manifests keep working.)</string>
+    <string>Downloads the latest HCL BigFix client, which includes QnA, and imports it into Munki under the QnA name. (BigFix was IBM's until HCL bought it in 2019; this item was named "IBM QnA" before.)</string>
     <key>Identifier</key>
     <string>com.github.joshua-d-miller.autopkg.munki.QnA</string>
     <key>Input</key>
     <dict>
         <key>MUNKI_REPO_SUBDIR</key>
-        <string>apps/ibm</string>
+        <string>apps/bigfix</string>
         <key>NAME</key>
-        <string>IBM QnA</string>
+        <string>BigFix QnA</string>
         <key>pkginfo</key>
         <dict>
             <key>catalogs</key>
@@ -19,7 +19,7 @@
                 <string>testing</string>
             </array>
             <key>display_name</key>
-            <string>IBM QnA</string>
+            <string>BigFix QnA</string>
             <key>description</key>
             <string>Tool used to debug relevance and Fixlets/Tasks for HCL BigFix (formerly IBM BigFix / IBM Endpoint Manager).</string>
             <key>name</key>
