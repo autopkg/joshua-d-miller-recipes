@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>Comment</key>
+	<string>webex.com/downloads/jabber.html hides the download link from automated clients, so the link is read from Homebrew's cask data. The pkg still comes from Cisco and is checked by code signature.</string>
 	<key>Description</key>
 	<string>Downloads the latest verison of Cisco Jabber</string>
 	<key>Identifier</key>
@@ -11,7 +13,7 @@
 		<key>NAME</key>
 		<string>Cisco Jabber</string>
 		<key>SEARCH_URL</key>
-		<string>https://www.webex.com/downloads/jabber.html</string>
+		<string>https://formulae.brew.sh/api/cask/cisco-jabber.json</string>
 		<key>USER_AGENT</key>
 		<string>Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36</string>
 	</dict>
@@ -27,7 +29,7 @@
 				<key>url</key>
 				<string>%SEARCH_URL%</string>
 				<key>re_pattern</key>
-				<string>jabberAppUrl =.*?(?P&lt;build&gt;\d+)/Install[._-]Cisco[._-]Jabber[._-]Mac\.pkg</string>
+				<string>"url":"https://binaries\.webex\.com/jabberclientmac/(?P&lt;build&gt;\d+)/Install_Cisco-Jabber-Mac\.pkg"</string>
 				<key>request_headers</key>
 				<dict>
 					<key>user-agent</key>
