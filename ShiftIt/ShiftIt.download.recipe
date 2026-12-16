@@ -21,7 +21,9 @@
 		<key>Arguments</key>
 		<dict>
 			<key>github_repo</key>
-			<string>fikovnik/ShiftIt</string>
+			<string>citadelgrad/ShiftIt</string>
+			<key>asset_regex</key>
+			<string>ShiftIt-.*\.zip</string>
 		</dict>
 	</dict>
 	<dict>
@@ -39,17 +41,30 @@
 		<key>Processor</key>
 		<string>EndOfCheckPhase</string>
 	</dict>
-        <dict>
-            <key>Processor</key>
-            <string>com.github.joshua-d-miller.SharedProcessors/HashVerifier</string>
-            <key>Comment</key>
-            <string>Vendor doesn't sign with a valid Developer ID; pinned hash of the file served since release 1.6.6.</string>
-            <key>Arguments</key>
-            <dict>
-                <key>expected_sha256</key>
-                <string>858045662074579856a521dcf967ddfc818f68583ddc96fe73612d82e071bd00</string>
-            </dict>
-        </dict>
+	<dict>
+		<key>Processor</key>
+		<string>Unarchiver</string>
+		<key>Arguments</key>
+		<dict>
+			<key>archive_path</key>
+			<string>%pathname%</string>
+			<key>destination_path</key>
+			<string>%RECIPE_CACHE_DIR%/%NAME%/Applications</string>
+			<key>purge_destination</key>
+			<true/>
+		</dict>
+	</dict>
+	<dict>
+		<key>Processor</key>
+		<string>CodeSignatureVerifier</string>
+		<key>Arguments</key>
+		<dict>
+			<key>input_path</key>
+			<string>%RECIPE_CACHE_DIR%/%NAME%/Applications/ShiftIt.app</string>
+			<key>requirement</key>
+			<string>identifier "org.shiftitapp.ShiftIt" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "4GL2WVZGB7"</string>
+		</dict>
+	</dict>
 	</array>
 </dict>
 </plist>

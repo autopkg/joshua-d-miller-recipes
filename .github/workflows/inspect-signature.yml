@@ -1,0 +1,45 @@
+# Temporary helper: prints the code signature of whatever a download recipe fetches,
+# so you can write its CodeSignatureVerifier requirement. Run from the Actions tab.
+name: Inspect download signature
+
+on:
+  workflow_dispatch:
+    inputs:
+      recipe:
+        description: Path to a .download.recipe
+        default: Inqscribe/Inqscribe.download.recipe
+
+jobs:
+  inspect:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install AutoPkg (latest release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo autopkg/autopkg --pattern 'autopkg-*.pkg' --dir "$RUNNER_TEMP"
+          sudo installer -pkg "$RUNNER_TEMP"/autopkg-*.pkg -target /
+
+      - name: Download and print signature
+        env:
+          RECIPE: ${{ inputs.recipe }}
+        run: |
+          autopkg run -v --search-dir "$GITHUB_WORKSPACE/SharedProcessors" "$RECIPE"
+          file=$(find ~/Library/AutoPkg/Cache -path '*/downloads/*' -type f | head -1)
+          echo "Downloaded: $file"
+          work="$RUNNER_TEMP/inspect"; mkdir -p "$work"
+          case "$file" in
+            *.pkg) pkgutil --check-signature "$file"; exit 0 ;;
+            *.dmg) hdiutil attach -nobrowse -readonly -mountpoint "$work" "$file" >/dev/null ;;
+            *.zip) ditto -x -k "$file" "$work" ;;
+          esac
+          find "$work" -maxdepth 2 \( -name '*.app' -o -name '*.pkg' \) | while IFS= read -r item; do
+            echo "=== $item"
+            if [[ "$item" == *.pkg ]]; then pkgutil --check-signature "$item"; continue; fi
+            codesign -dv --verbose=2 "$item" 2>&1 | grep -E '^(Identifier|Authority|TeamIdentifier|Timestamp)='
+            echo "Requirement to paste into the recipe:"
+            codesign -dr - "$item" 2>&1 | sed -n 's/^designated => //p'
+            spctl -a -vv "$item" 2>&1 || true
+          done
