@@ -3,66 +3,60 @@
 <plist version="1.0">
 <dict>
 	<key>Description</key>
-	<string>Downloads the latest verison of Vivaldi</string>
+	<string>Downloads the latest universal Vivaldi.</string>
 	<key>Identifier</key>
 	<string>com.github.joshua-d-miller.download.vivaldi</string>
 	<key>Input</key>
 	<dict>
 		<key>NAME</key>
 		<string>Vivaldi</string>
-		<key>SEARCH_URL</key>
-		<string>https://vivaldi.com/download/</string>
 	</dict>
 	<key>MinimumVersion</key>
-	<string>1.1</string>
+	<string>2.3</string>
 	<key>Process</key>
 	<array>
-        <dict>
-            <key>Processor</key>
-            <string>DeprecationWarning</string>
-            <key>Arguments</key>
-            <dict>
-                <key>warning_message</key>
-                <string>Consider switching to the Vivaldi recipes in the homebysix-recipes repo. This recipe is deprecated and will be removed in the future.</string>
-            </dict>
-        </dict>
-        <dict>
-            <key>Processor</key>
-            <string>URLTextSearcher</string>
-            <key>Arguments</key>
-            <dict>
-                <key>url</key>
-                <string>%SEARCH_URL%</string>
-                <key>re_pattern</key>
-                <string>(?P&lt;url&gt;https:\/\/downloads\.vivaldi\.com\/stable\/Vivaldi\.[\d]\.[\d]\.\d{4,}\.\d{2,}\.universal\.dmg)</string>
-            </dict>
-        </dict>
-        <dict>
-        	<key>Processor</key>
-        	<string>URLDownloader</string>
-        	<key>Arguments</key>
-        	<dict>
-        	   <key>url</key>
-        	   <string>%url%</string>
-        	   <key>filename</key>
-        	   <string>%NAME%.dmg</string>
-        	</dict>
-        </dict>
+		<dict>
+			<key>Processor</key>
+			<string>URLTextSearcher</string>
+			<key>Arguments</key>
+			<dict>
+				<key>url</key>
+				<string>https://vivaldi.com/download/</string>
+				<key>re_pattern</key>
+				<string>(?P&lt;url&gt;https://downloads\.vivaldi\.com/stable/Vivaldi\.(?P&lt;version&gt;[\d.]+)\.universal\.dmg)</string>
+				<key>request_headers</key>
+				<dict>
+					<key>user-agent</key>
+					<string>Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>URLDownloader</string>
+			<key>Arguments</key>
+			<dict>
+				<key>url</key>
+				<string>%url%</string>
+				<key>filename</key>
+				<string>%NAME%.dmg</string>
+			</dict>
+		</dict>
 		<dict>
 			<key>Processor</key>
 			<string>EndOfCheckPhase</string>
 		</dict>
-        <dict>
-            <key>Processor</key>
-            <string>CodeSignatureVerifier</string>
-            <key>Arguments</key>
-            <dict>
-                <key>input_path</key>
-                <string>%pathname%/Vivaldi.app</string>
-                <key>requirement</key>
-                <string>identifier "com.vivaldi.Vivaldi" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "4XF3XNRN6Y"</string>
-            </dict>
-        </dict>
+		<dict>
+			<key>Processor</key>
+			<string>CodeSignatureVerifier</string>
+			<key>Arguments</key>
+			<dict>
+				<key>input_path</key>
+				<string>%pathname%/Vivaldi.app</string>
+				<key>requirement</key>
+				<string>identifier "com.vivaldi.Vivaldi" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "4XF3XNRN6Y"</string>
+			</dict>
+		</dict>
 	</array>
 </dict>
 </plist>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Description</key>
+	<string>Downloads the latest Adobe Creative Cloud desktop installer. Set ARCH to macarm64 (Apple silicon) or osx10 (Intel).</string>
+	<key>Identifier</key>
+	<string>com.github.joshua-d-miller.download.AdobeCreativeCloudInstaller</string>
+	<key>Input</key>
+	<dict>
+		<key>NAME</key>
+		<string>Adobe Creative Cloud</string>
+		<key>ARCH</key>
+		<string>macarm64</string>
+	</dict>
+	<key>MinimumVersion</key>
+	<string>2.3</string>
+	<key>Process</key>
+	<array>
+		<dict>
+			<key>Processor</key>
+			<string>URLTextSearcher</string>
+			<key>Arguments</key>
+			<dict>
+				<key>url</key>
+				<string>https://helpx.adobe.com/download-install/apps/download-install-apps/creative-cloud-apps/download-creative-cloud-desktop-app-using-direct-links.html</string>
+				<key>re_pattern</key>
+				<string>(?P&lt;url&gt;https://ccmdls?\.adobe\.com/AdobeProducts/StandaloneBuilds/ACCC/ESD/(?P&lt;cc_version&gt;[\d.]+)/(?P&lt;cc_build&gt;[\d.]+)/%ARCH%/ACCC[^\"]*?\.dmg)</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>URLDownloader</string>
+			<key>Arguments</key>
+			<dict>
+				<key>url</key>
+				<string>%url%</string>
+				<key>filename</key>
+				<string>%NAME%-%ARCH%.dmg</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>EndOfCheckPhase</string>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>CodeSignatureVerifier</string>
+			<key>Arguments</key>
+			<dict>
+				<key>input_path</key>
+				<string>%pathname%/Install.app</string>
+				<key>requirement</key>
+				<string>identifier "com.adobe.cc.Install" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "JQ525L2MZD"</string>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>

@@ -33,7 +33,7 @@
     <key>MinimumVersion</key>
     <string>0.2.9</string>
     <key>ParentRecipe</key>
-    <string>com.github.hansen-m.download.tn3270X</string>
+    <string>com.github.joshua-d-miller.download.tn3270X</string>
     <key>Process</key>
     <array>
         <dict>

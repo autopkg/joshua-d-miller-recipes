@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Description</key>
+	<string>Downloads Mendeley Desktop 1.19.8, the final release (Mendeley replaced it with Mendeley Reference Manager). Pinned by SHA-256 because its signing certificate expired in 2022.</string>
+	<key>Identifier</key>
+	<string>com.github.joshua-d-miller.download.Mendeley</string>
+	<key>Input</key>
+	<dict>
+		<key>NAME</key>
+		<string>Mendeley Desktop</string>
+	</dict>
+	<key>MinimumVersion</key>
+	<string>2.3</string>
+	<key>Process</key>
+	<array>
+		<dict>
+			<key>Processor</key>
+			<string>URLDownloader</string>
+			<key>Arguments</key>
+			<dict>
+				<key>url</key>
+				<string>https://www.mendeley.com/client/get/2/</string>
+				<key>filename</key>
+				<string>%NAME%.dmg</string>
+				<key>request_headers</key>
+				<dict>
+					<key>user-agent</key>
+					<string>Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>EndOfCheckPhase</string>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>com.github.joshua-d-miller.SharedProcessors/HashVerifier</string>
+			<key>Arguments</key>
+			<dict>
+				<key>expected_sha256</key>
+				<string>5f6b9fe7a04b6b12a81f4300864b243bbe4e4ec31aa71f6b260be519493b1d44</string>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>

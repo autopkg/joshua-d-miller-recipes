@@ -2,55 +2,53 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>Description</key>
-    <string>Download the latest version of Prezi and imports it into Munki.</string>
-    <key>Identifier</key>
-    <string>com.github.joshua-d-miller.autopkg.munki.prezi</string>
-    <key>Input</key>
-    <dict>
-        <key>MUNKI_REPO_SUBDIR</key>
-        <string>apps/prezi</string>
-        <key>NAME</key>
-        <string>Prezi Desktop</string>
-    	<key>pkginfo</key>
-    	<dict>
-    		<key>catalogs</key>
-    		<array>
-    			<string>testing</string>
-    		</array>
-            <key>category</key>
-            <string>Productivity</string>
-            <key>developer</key>
-            <string>Prezi</string>
-            <key>display_name</key>
-            <string>Prezi Desktop</string>
-    		<key>description</key>
-    		<string>With Prezi Desktop you can create prezis on your computer without an internet connection. You can store your presentations locally and upload them to Prezi.com if you want to work or share them online.</string>
-    		<key>name</key>
-    		<string>%NAME%</string>
-    		<key>unattended_install</key>
-            <true/>
-            <key>display_name</key>
-            <string>%NAME%</string>
-    	</dict>
-    </dict>
-    <key>MinimumVersion</key>
-    <string>0.2.9</string>
-    <key>ParentRecipe</key>
-    <string>com.github.joshua-d-miller.download.prezi</string>
-    <key>Process</key>
-    <array>
-        <dict>
-            <key>Arguments</key>
-            <dict>
-                <key>pkg_path</key>
-                <string>%pathname%</string>
-                <key>repo_subdirectory</key>
-                <string>%MUNKI_REPO_SUBDIR%</string>
-            </dict>
-            <key>Processor</key>
-            <string>MunkiImporter</string>
-        </dict>
-    </array>
+	<key>Description</key>
+	<string>Downloads the latest Prezi Video and imports it into Munki.</string>
+	<key>Identifier</key>
+	<string>com.github.joshua-d-miller.autopkg.munki.prezi</string>
+	<key>Input</key>
+	<dict>
+		<key>MUNKI_REPO_SUBDIR</key>
+		<string>apps/prezi</string>
+		<key>NAME</key>
+		<string>Prezi Video</string>
+		<key>pkginfo</key>
+		<dict>
+			<key>catalogs</key>
+			<array>
+				<string>testing</string>
+			</array>
+			<key>category</key>
+			<string>Productivity</string>
+			<key>developer</key>
+			<string>Prezi</string>
+			<key>display_name</key>
+			<string>Prezi Video</string>
+			<key>description</key>
+			<string>Prezi Video puts you and your content on screen together during live video calls and recordings.</string>
+			<key>name</key>
+			<string>%NAME%</string>
+			<key>unattended_install</key>
+			<true/>
+		</dict>
+	</dict>
+	<key>MinimumVersion</key>
+	<string>0.2.9</string>
+	<key>ParentRecipe</key>
+	<string>com.github.joshua-d-miller.download.prezi</string>
+	<key>Process</key>
+	<array>
+		<dict>
+			<key>Arguments</key>
+			<dict>
+				<key>pkg_path</key>
+				<string>%RECIPE_CACHE_DIR%/%NAME%/Prezi_Video.pkg</string>
+				<key>repo_subdirectory</key>
+				<string>%MUNKI_REPO_SUBDIR%</string>
+			</dict>
+			<key>Processor</key>
+			<string>MunkiImporter</string>
+		</dict>
+	</array>
 </dict>
 </plist>

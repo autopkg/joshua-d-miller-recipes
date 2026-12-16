@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>Description</key>
-	<string>Downloads the latest verison of VOIP Connect</string>
+	<string>Downloads VOIP Connect 1.00. The app is abandoned and its signing certificate expired in 2017, so the download is pinned by SHA-256.</string>
 	<key>Identifier</key>
 	<string>com.github.joshua-d-miller.download.voipconnect</string>
 	<key>Input</key>
@@ -15,40 +15,40 @@
 	<string>0.2.9</string>
 	<key>Process</key>
 	<array>
-        <dict>
-            <key>Processor</key>
-            <string>DeprecationWarning</string>
-            <key>Arguments</key>
-            <dict>
-                <key>warning_message</key>
-                <string>VOIP Connect appears abandoned (last build 2014) and its installer's signing certificate expired in 2017. This recipe is deprecated and will be removed in the future.</string>
-            </dict>
-        </dict>
-        <dict>
-            <key>Processor</key>
-            <string>URLTextSearcher</string>
-            <key>Arguments</key>
-            <dict>
-                <key>url</key>
-                <string>https://www.voipconnect.com/download</string>
-                <key>re_pattern</key>
-                <string>(?P&lt;url&gt;/public/download/VoipConnect.*?\.pkg)</string>
-            </dict>
-        </dict>
-        <dict>
-        	<key>Processor</key>
-        	<string>URLDownloader</string>
-        	<key>Arguments</key>
-        	<dict>
-        		<key>url</key>
-        		<string>https://www.voipconnect.com/%url%</string>
-        		<key>filename</key>
-        		<string>%NAME%.pkg</string>
-        	</dict>
-        </dict>
+		<dict>
+			<key>Processor</key>
+			<string>URLTextSearcher</string>
+			<key>Arguments</key>
+			<dict>
+				<key>url</key>
+				<string>https://www.voipconnect.com/download</string>
+				<key>re_pattern</key>
+				<string>(?P&lt;url&gt;/public/download/VoipConnect.*?\.pkg)</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>URLDownloader</string>
+			<key>Arguments</key>
+			<dict>
+				<key>url</key>
+				<string>https://www.voipconnect.com/%url%</string>
+				<key>filename</key>
+				<string>%NAME%.pkg</string>
+			</dict>
+		</dict>
 		<dict>
 			<key>Processor</key>
 			<string>EndOfCheckPhase</string>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>com.github.joshua-d-miller.SharedProcessors/HashVerifier</string>
+			<key>Arguments</key>
+			<dict>
+				<key>expected_sha256</key>
+				<string>05f80c472e012dce9efeadbfc213e91e63db967972f5757b2ca61faf4564c9ec</string>
+			</dict>
 		</dict>
 	</array>
 </dict>

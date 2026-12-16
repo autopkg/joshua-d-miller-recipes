@@ -3,29 +3,35 @@ autopkg-recipes
 
 My recipes for autopkg https://github.com/autopkg
 
-The following recipe(s) require @ahousseini's recipes: https://github.com/autopkg/ahousseini-recipes/
- - Silhouette Studio
+Every app has three recipes:
 
-The following recipe(s) require @hansen_m's recipes: https://github.com/autopkg/hansen-m-recipes/
- - Adobe Digital Editions
- - Box Sync
- - Exceed onDemand Client
- - Doceri Desktop,
- - Google Voice and Video
- - Mendeley Desktop
- - TN3270X
+- `.download` finds the latest version, downloads it and verifies it (code signature, or a SHA-256 pin for abandoned apps whose certificates have expired).
+- `.munki` imports it into Munki.
+- `.pkg` builds an installer package.
 
-The following recipe(s) require @nstrauss' recipes: https://github.com/autopkg/nstrauss-recipes/
- - OBS
+All parent recipes and processors live in this repo, so no other recipe repos need to be added. Two exceptions:
 
-The following recipe(s) require @novaksam's recipes: https://github.com/autopkg/novaksam-recipes/
- - Adobe Acrobat DC
+- **Amazon Music** has no `.pkg` recipe. Amazon ships only an installer app.
+- **IBM QnA** is the BigFix agent imported under another name, so it reuses `HCL/BigFix.download`.
 
-The following recipe(s) require @rtrouton's recipes: https://github.com/autopkg/rtrouton-recipes/
- - Adobe Creative Cloud Installer Universal
+Shared processors
+-----------------
 
-The following recipe(s) require @rustymyers' recipes: https://github.com/autopkg/rustymyers-recipes/
- - QnA
+`SharedProcessors/` holds two processors:
 
- The follwing recipe(s) require @keelysam's recipes https://github.com/autopkg/keeleysam-recipes/
-  - Box
+- `HashVerifier` checks a download against a pinned SHA-256.
+- `URLVersionProber` finds the newest version when a vendor only publishes versioned URLs.
+
+Recipes call them as `com.github.joshua-d-miller.SharedProcessors/<Name>`. Run AutoPkg with `--search-dir SharedProcessors`, or add this repo with `autopkg repo-add`.
+
+Automated checks
+----------------
+
+`.github/workflows/verify-downloads.yml` runs on a macOS GitHub runner:
+
+- **Pull requests:** runs the recipes in the app folders the PR changes.
+- **Every Monday, and on manual runs:** runs every download, munki and pkg recipe. A manual run can be limited to recipes whose path contains some text.
+- **Failures:** a scheduled run that fails opens an issue titled "Weekly recipe check is failing", or comments on the open one. The issue closes itself once a full run passes.
+- **Summary:** each run's summary shows a ✅/❌ table.
+
+`.github/workflows/inspect-signature.yml` is a manual helper. It runs one download recipe and prints the `codesign`/`pkgutil` details of what it fetched. Use it when a vendor changes its signing identity.

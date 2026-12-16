@@ -47,7 +47,7 @@ Long Term (support) Release = "ltr"</string>
     <key>MinimumVersion</key>
     <string>0.3.0</string>
     <key>ParentRecipe</key>
-    <string>com.github.mlbz521.download.QGIS</string>
+    <string>com.github.joshua-d-miller.download.qgis</string>
     <key>Process</key>
     <array>
         <dict>

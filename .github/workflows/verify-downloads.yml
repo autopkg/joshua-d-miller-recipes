@@ -1,46 +1,103 @@
-name: Verify download recipes
+name: Verify recipes
 
 on:
   pull_request:
-    paths: ["**/*.recipe", ".github/workflows/verify-downloads.yml"]
+    paths: ["**/*.recipe", "SharedProcessors/**", ".github/workflows/verify-downloads.yml"]
   push:
     branches: [master]
-    paths: ["**/*.recipe", ".github/workflows/verify-downloads.yml"]
+    paths: ["**/*.recipe", "SharedProcessors/**", ".github/workflows/verify-downloads.yml"]
   schedule:
-    - cron: "17 9 * * 1" # weekly, catches vendor URL changes
+    - cron: "17 9 * * 1" # weekly, catches vendor URL and signing changes
   workflow_dispatch:
+    inputs:
+      only:
+        description: "Only test recipes whose path contains this text (blank = all)"
+        required: false
+
+permissions:
+  contents: read
+  issues: write
 
 jobs:
   verify:
     runs-on: macos-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Install AutoPkg (latest release)
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Install AutoPkg and Munki tools (latest releases)
         run: |
           gh release download --repo autopkg/autopkg --pattern 'autopkg-*.pkg' --dir "$RUNNER_TEMP"
+          gh release download --repo munki/munki --pattern 'munkitools-*.pkg' --dir "$RUNNER_TEMP"
           sudo installer -pkg "$RUNNER_TEMP"/autopkg-*.pkg -target /
+          sudo installer -pkg "$RUNNER_TEMP"/munkitools-*.pkg -target /
+          repo="$RUNNER_TEMP/munki_repo"
+          mkdir -p "$repo"/{catalogs,icons,manifests,pkgs,pkgsinfo}
+          defaults write com.github.autopkg MUNKI_REPO "$repo"
           autopkg version
 
-      - name: Run every download recipe
+      - name: Pick recipes
         run: |
-          failed=()
-          echo "| Recipe | Result |" >> "$GITHUB_STEP_SUMMARY"
-          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
-          while IFS= read -r -d '' recipe; do
-            echo "::group::$recipe"
-            # Runs URL discovery, the download, and CodeSignatureVerifier where the recipe has it
-            if autopkg run -v --search-dir "$GITHUB_WORKSPACE/SharedProcessors" "$recipe"; then
-              echo "| $recipe | ✅ |" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            # Only the app folders touched by the PR (everything if shared code changed)
+            changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+            if echo "$changed" | grep -qE '^(SharedProcessors/|\.github/)'; then
+              find . -name '*.recipe' -not -path './SharedProcessors/*' > recipes.txt
             else
-              echo "::error file=$recipe::download/verification failed"
-              echo "| $recipe | ❌ |" >> "$GITHUB_STEP_SUMMARY"
-              failed+=("$recipe")
+              echo "$changed" | grep '\.recipe$' | xargs -I{} dirname {} | sort -u |
+                while read -r d; do [ -d "$d" ] && find "$d" -name '*.recipe'; done > recipes.txt
             fi
+          else
+            find . -name '*.recipe' -not -path './SharedProcessors/*' | grep -F -- "${{ inputs.only }}" > recipes.txt || true
+          fi
+          # Sorting groups each app and runs download, munki, pkg in that (alphabetical) order
+          LC_ALL=C sort recipes.txt > ordered.txt
+          wc -l < ordered.txt
+
+      - name: Run recipes
+        run: |
+          failed=0
+          printf '| Recipe | Result |\n|---|---|\n' > results.md
+          while IFS= read -r recipe; do
+            echo "::group::$recipe"
+            if autopkg run -v --search-dir "$GITHUB_WORKSPACE/SharedProcessors" "$recipe"; then
+              echo "| \`$recipe\` | ✅ |" >> results.md
+            else
+              echo "::error file=$recipe::recipe failed"
+              echo "| \`$recipe\` | ❌ |" >> results.md
+              failed=$((failed + 1))
+            fi
+            # Keep the runner's disk from filling: caches and imported items are not needed after each run
+            rm -rf ~/Library/AutoPkg/Cache/* "$RUNNER_TEMP"/munki_repo/pkgs/*
             echo "::endgroup::"
-          done < <(find . -name '*.download.recipe' -not -path './.git/*' -print0 | sort -z)
-          echo "${#failed[@]} failed"
-          [ ${#failed[@]} -eq 0 ]
+          done < ordered.txt
+          cat results.md >> "$GITHUB_STEP_SUMMARY"
+          echo "FAILED=$failed" >> "$GITHUB_ENV"
+          echo "$failed failed"
+          [ "$failed" -eq 0 ]
+
+      - name: Open or update the failure issue
+        if: failure() && github.event_name != 'pull_request'
+        run: |
+          title="Weekly recipe check is failing"
+          body=$(printf 'The [recipe check](%s) found %s failing recipe(s).\n\n%s\n' \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" "${FAILED:-?}" "$(grep '❌' results.md 2>/dev/null || echo 'The job failed before running recipes.')")
+          num=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body" --assignee "$GITHUB_REPOSITORY_OWNER" ||
+              gh issue create --title "$title" --body "$body"
+          fi
+
+      - name: Close the failure issue once everything passes
+        if: success() && github.event_name != 'pull_request' && inputs.only == ''
+        run: |
+          title="Weekly recipe check is failing"
+          for num in $(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[].number'); do
+            gh issue close "$num" --comment "All recipes pass again: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          done
