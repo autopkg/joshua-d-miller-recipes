@@ -2,70 +2,70 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>Input</key>
-    <dict>
-        <key>NAME</key>
-        <string>Unity 3D</string>
-        <key>ARCH</key>
-        <string></string>
-        <key>RELEASE_YEAR</key>
-        <string>2023</string>
-    </dict>
-    <key>Description</key>
-    <string>Downloads the latest version of Unity 3D Editor for Macs.
+	<key>Input</key>
+	<dict>
+		<key>NAME</key>
+		<string>Unity 3D</string>
+		<key>ARCH</key>
+		<string></string>
+		<key>RELEASE_YEAR</key>
+		<string>6000</string>
+	</dict>
+	<key>Description</key>
+	<string>Downloads the latest version of Unity 3D Editor for Macs.
 
 Possible values for "ARCH":
 - Leave blank for "Intel" (Default)
 - "Arm64" for Apple Silicon</string>
-    <key>Identifier</key>
-    <string>com.github.joshua-d-miller.autopkg.download.Unity3D</string>
-    <key>MinimumVersion</key>
-    <string>0.5.0</string>
-    <key>Process</key>
-    <array>
-    <dict>
-        <key>Processor</key>
-        <string>URLTextSearcher</string>
-        <key>Arguments</key>
-        <dict>
-            <key>url</key>
-            <string>https://services.api.unity.com/unity/editor/release/v1/releases?version=%RELEASE_YEAR%</string>
-            <key>result_output_var_name</key>
-            <string>DOWNLOAD_URL</string>
-            <key>re_pattern</key>
-            <string>(https://download\.unity3d\.com/download_unity/[A-Za-z0-9]+/MacEditorInstaller%ARCH%/Unity-([0-9]+(\.[0-9]+)+)f[0-9]+\.pkg)</string>
-        </dict>
-    </dict>
-    <dict>
-        <key>Processor</key>
-        <string>URLDownloader</string>
-        <key>Arguments</key>
-        <dict>
-            <key>url</key>
-            <string>%DOWNLOAD_URL%</string>
-            <key>filename</key>
-            <string>%NAME%.pkg</string>
-        </dict>
-    </dict>
-    <dict>
-        <key>Processor</key>
-        <string>EndOfCheckPhase</string>
-    </dict>
-    <dict>
-        <key>Processor</key>
-        <string>CodeSignatureVerifier</string>
-        <key>Arguments</key>
-        <dict>
-            <key>expected_authority_names</key>
-            <array>
-                <string>Developer ID Installer: Unity Technologies SF (9QW8UQUTAA)</string>
-                <string>Developer ID Certification Authority</string>
-                <string>Apple Root CA</string>
-            </array>
-            <key>input_path</key>
-            <string>%pathname%</string>
-        </dict>
-    </dict>
-    </array>
+	<key>Identifier</key>
+	<string>com.github.joshua-d-miller.autopkg.download.Unity3D</string>
+	<key>MinimumVersion</key>
+	<string>0.5.0</string>
+	<key>Process</key>
+	<array>
+		<dict>
+			<key>Processor</key>
+			<string>URLTextSearcher</string>
+			<key>Arguments</key>
+			<dict>
+				<key>url</key>
+				<string>https://services.api.unity.com/unity/editor/release/v1/releases?version=%RELEASE_YEAR%&amp;stream=LTS&amp;order=RELEASE_DATE_DESC&amp;limit=1</string>
+				<key>result_output_var_name</key>
+				<string>DOWNLOAD_URL</string>
+				<key>re_pattern</key>
+				<string>(https://download\.unity3d\.com/download_unity/[A-Za-z0-9]+/MacEditorInstaller%ARCH%/Unity-([0-9]+(\.[0-9]+)+)f[0-9]+\.pkg)</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>URLDownloader</string>
+			<key>Arguments</key>
+			<dict>
+				<key>url</key>
+				<string>%DOWNLOAD_URL%</string>
+				<key>filename</key>
+				<string>%NAME%.pkg</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>EndOfCheckPhase</string>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>CodeSignatureVerifier</string>
+			<key>Arguments</key>
+			<dict>
+				<key>expected_authority_names</key>
+				<array>
+					<string>Developer ID Installer: Unity Technologies SF (9QW8UQUTAA)</string>
+					<string>Developer ID Certification Authority</string>
+					<string>Apple Root CA</string>
+				</array>
+				<key>input_path</key>
+				<string>%pathname%</string>
+			</dict>
+		</dict>
+	</array>
 </dict>
 </plist>

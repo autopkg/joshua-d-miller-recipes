@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Description</key>
+	<string>Downloads the latest DYMO Connect for Desktop. ARCH is Arm64 or X64 (today both are the same universal package).</string>
+	<key>Identifier</key>
+	<string>com.github.joshua-d-miller.download.DYMOConnect</string>
+	<key>Input</key>
+	<dict>
+		<key>NAME</key>
+		<string>DYMO Connect</string>
+		<key>ARCH</key>
+		<string>Arm64</string>
+	</dict>
+	<key>MinimumVersion</key>
+	<string>2.3</string>
+	<key>Process</key>
+	<array>
+		<dict>
+			<key>Processor</key>
+			<string>URLTextSearcher</string>
+			<key>Arguments</key>
+			<dict>
+				<key>url</key>
+				<string>https://download.dymo.com/Software/dymoconnect/updates/Mac/Updates.xml</string>
+				<key>re_pattern</key>
+				<string>&lt;DYMOConnect&gt;[\s\S]*?&lt;Version&gt;(?P&lt;version&gt;[\d.]+)&lt;/Version&gt;</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>URLDownloader</string>
+			<key>Arguments</key>
+			<dict>
+				<key>url</key>
+				<string>https://dymoreleasecontent.blob.core.windows.net/dymo-release/DCDMAC/DCDMac%version%-%ARCH%.pkg</string>
+				<key>filename</key>
+				<string>%NAME%.pkg</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>EndOfCheckPhase</string>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>CodeSignatureVerifier</string>
+			<key>Arguments</key>
+			<dict>
+				<key>input_path</key>
+				<string>%pathname%</string>
+				<key>expected_authority_names</key>
+				<array>
+					<string>Developer ID Installer: Sanford, L.P. (N3S6676K3E)</string>
+					<string>Developer ID Certification Authority</string>
+					<string>Apple Root CA</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>

@@ -6,45 +6,56 @@
 	<string>Downloads the latest verison of Inqscribe</string>
 	<key>Identifier</key>
 	<string>com.github.joshua-d-miller.download.inqscribe</string>
-    <key>Input</key>
-    <dict>
-        <key>NAME</key>
-        <string>Inqscribe</string>
-    </dict>
+	<key>Input</key>
+	<dict>
+		<key>NAME</key>
+		<string>Inqscribe</string>
+	</dict>
 	<key>MinimumVersion</key>
 	<string>0.2.0</string>
 	<key>Process</key>
 	<array>
-    	<dict>
-            <key>Processor</key>
-            <string>URLTextSearcher</string>
-            <key>Arguments</key>
-            <dict>
-                <key>url</key>
-                <string>https://www.inqscribe.com/download.html</string>
-                <key>re_pattern</key>
-                <string>href="(?P&lt;url&gt;https://files\.inqscribe\.com/InqScribe_[\d.]+\.dmg)"</string>
-            </dict>
-        </dict>
-        <dict>
-            <key>Processor</key>
-            <string>URLDownloader</string>
-            <key>Arguments</key>
-            <dict>
-                <key>url</key>
-                <string>%url%</string>
-                <key>filename</key>
-                <string>%NAME%.dmg</string>
-                <key>request_headers</key>
-                <dict>
-                        <key>user-agent</key>
-                        <string>Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3770.94 Safari/537.36 Vivaldi/2.6.1566.40</string>
-                </dict>
-            </dict>
-        </dict>
+		<dict>
+			<key>Processor</key>
+			<string>URLTextSearcher</string>
+			<key>Arguments</key>
+			<dict>
+				<key>url</key>
+				<string>https://www.inqscribe.com/download.html</string>
+				<key>re_pattern</key>
+				<string>href="(?P&lt;url&gt;https://files\.inqscribe\.com/InqScribe_[\d.]+\.dmg)"</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>URLDownloader</string>
+			<key>Arguments</key>
+			<dict>
+				<key>url</key>
+				<string>%url%</string>
+				<key>filename</key>
+				<string>%NAME%.dmg</string>
+				<key>request_headers</key>
+				<dict>
+					<key>user-agent</key>
+					<string>Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3770.94 Safari/537.36 Vivaldi/2.6.1566.40</string>
+				</dict>
+			</dict>
+		</dict>
 		<dict>
 			<key>Processor</key>
 			<string>EndOfCheckPhase</string>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>CodeSignatureVerifier</string>
+			<key>Arguments</key>
+			<dict>
+				<key>input_path</key>
+				<string>%pathname%/InqScribe.app</string>
+				<key>requirement</key>
+				<string>identifier "net.inquirium.inqscribe" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = "YJ856732W9"</string>
+			</dict>
 		</dict>
 	</array>
 </dict>

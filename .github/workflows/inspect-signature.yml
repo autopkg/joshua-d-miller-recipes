@@ -1,4 +1,4 @@
-# Temporary helper: prints the code signature of whatever a download recipe fetches,
+# Helper: prints the code signature of whatever a download recipe fetches,
 # so you can write its CodeSignatureVerifier requirement. Run from the Actions tab.
 name: Inspect download signature
 
@@ -7,7 +7,7 @@ on:
     inputs:
       recipe:
         description: Path to a .download.recipe
-        default: Inqscribe/Inqscribe.download.recipe
+        required: true
 
 jobs:
   inspect:
