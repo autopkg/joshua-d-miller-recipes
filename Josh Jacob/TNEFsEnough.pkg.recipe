@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Description</key>
+	<string>Downloads the latest TNEF Enough and creates a package.</string>
+	<key>Identifier</key>
+	<string>com.github.joshua-d-miller.pkg.tnefenough</string>
+	<key>Input</key>
+	<dict>
+		<key>NAME</key>
+		<string>TNEF Enough</string>
+	</dict>
+	<key>MinimumVersion</key>
+	<string>2.3</string>
+	<key>ParentRecipe</key>
+	<string>com.github.joshua-d-miller.download.tnefenough</string>
+	<key>Process</key>
+	<array>
+		<dict>
+			<key>Processor</key>
+			<string>Versioner</string>
+			<key>Arguments</key>
+			<dict>
+				<key>input_plist_path</key>
+				<string>%pathname%/TNEF's Enough.app/Contents/Info.plist</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>AppPkgCreator</string>
+			<key>Arguments</key>
+			<dict>
+				<key>app_path</key>
+				<string>%pathname%/TNEF's Enough.app</string>
+				<key>pkg_path</key>
+				<string>%RECIPE_CACHE_DIR%/TNEFsEnough-%version%.pkg</string>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>

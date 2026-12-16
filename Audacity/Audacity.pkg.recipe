@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Description</key>
+	<string>Downloads the latest Audacity and creates a package.</string>
+	<key>Identifier</key>
+	<string>com.github.joshua-d-miller.pkg.audacity</string>
+	<key>Input</key>
+	<dict>
+		<key>NAME</key>
+		<string>Audacity</string>
+	</dict>
+	<key>MinimumVersion</key>
+	<string>2.3</string>
+	<key>ParentRecipe</key>
+	<string>com.github.joshua-d-miller.autopkg.download.audacity</string>
+	<key>Process</key>
+	<array>
+		<dict>
+			<key>Processor</key>
+			<string>AppPkgCreator</string>
+			<key>Arguments</key>
+			<dict>
+				<key>app_path</key>
+				<string>%pathname%/Audacity*.app</string>
+				<key>version</key>
+				<string></string>
+			</dict>
+		</dict>
+	</array>
+	<key>Comment</key>
+	<string>version is blanked so AppPkgCreator reads the app's own version; the GitHub tag name is not a valid package version.</string>
+</dict>
+</plist>

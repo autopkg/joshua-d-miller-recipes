@@ -7,7 +7,7 @@
 	<key>Identifier</key>
 	<string>com.github.joshua-d-miller.download.sketchpadbeta</string>
 	<key>MinimumVersion</key>
-	<string>0.3.0</string>
+	<string>1.0.3</string>
 	<key>Input</key>
 	<dict>
 		<key>NAME</key>
@@ -33,10 +33,10 @@
 			<string>URLDownloader</string>
 			<key>Arguments</key>
 			<dict>
-			   <key>url</key>
-			   <string>https://gsptest.scratchconsortium.com/%url%</string>
-			   <key>filename</key>
-			   <string>%NAME%.zip</string>
+				<key>url</key>
+				<string>https://gsptest.scratchconsortium.com/%url%</string>
+				<key>filename</key>
+				<string>%NAME%.zip</string>
 			</dict>
 		</dict>
 		<dict>
@@ -53,12 +53,23 @@
 			</dict>
 		</dict>
 		<dict>
+			<key>Comment</key>
+			<string>App name now includes the marketing version, e.g. "GSP 5.11 (3060).app"</string>
+			<key>Processor</key>
+			<string>FileFinder</string>
+			<key>Arguments</key>
+			<dict>
+				<key>pattern</key>
+				<string>%RECIPE_CACHE_DIR%/%NAME%/GSP*.app</string>
+			</dict>
+		</dict>
+		<dict>
 			<key>Processor</key>
 			<string>FileMover</string>
 			<key>Arguments</key>
 			<dict>
 				<key>source</key>
-				<string>%RECIPE_CACHE_DIR%/%NAME%/GSP %betaversion%.app</string>
+				<string>%found_filename%</string>
 				<key>target</key>
 				<string>%RECIPE_CACHE_DIR%/%NAME%/Sketchpad BETA %betaversion%.app</string>
 			</dict>
@@ -72,6 +83,8 @@
 				<string>%RECIPE_CACHE_DIR%/%NAME%/Sketchpad BETA %betaversion%.app</string>
 				<key>requirement</key>
 				<string>anchor apple generic and identifier "com.scratchconsortium.gsp" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = S4CY52J26G)</string>
+				<key>strict_verification</key>
+				<false/>
 			</dict>
 		</dict>
 		<dict>

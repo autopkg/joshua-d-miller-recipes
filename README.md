@@ -3,29 +3,50 @@ autopkg-recipes
 
 My recipes for autopkg https://github.com/autopkg
 
-The following recipe(s) require @ahousseini's recipes: https://github.com/autopkg/ahousseini-recipes/
- - Silhouette Studio
+Every app has three recipes:
 
-The following recipe(s) require @hansen_m's recipes: https://github.com/autopkg/hansen-m-recipes/
- - Adobe Digital Editions
- - Box Sync
- - Exceed onDemand Client
- - Doceri Desktop,
- - Google Voice and Video
- - Mendeley Desktop
- - TN3270X
+- `.download` finds the latest version, downloads it and verifies it (code signature, or a SHA-256 pin for abandoned apps whose certificates have expired).
+- `.munki` imports it into Munki.
+- `.pkg` builds an installer package.
 
-The following recipe(s) require @nstrauss' recipes: https://github.com/autopkg/nstrauss-recipes/
- - OBS
+All parent recipes and processors live in this repo, so no other recipe repos need to be added. QnA (`HCL/QnA.munki`) is the BigFix client imported under another name, so it reuses `HCL/BigFix.download` and has no download or pkg recipe of its own.
 
-The following recipe(s) require @novaksam's recipes: https://github.com/autopkg/novaksam-recipes/
- - Adobe Acrobat DC
+Logi Options+ and Adobe Creative Cloud only ship vendor installer apps. Their `.pkg` recipes build a package with no payload: the vendor installer is bundled with it and a postinstall script runs it silently.
 
-The following recipe(s) require @rtrouton's recipes: https://github.com/autopkg/rtrouton-recipes/
- - Adobe Creative Cloud Installer Universal
+NVivo for Mac is still Intel-only and needs Rosetta 2. Lumivero says it intends to ship a native Apple silicon version before macOS 28 (late 2027), the first macOS without Rosetta for Intel apps. See [their article](https://community.lumivero.com/s/article/NVivo---Apple-Silicon-version).
 
-The following recipe(s) require @rustymyers' recipes: https://github.com/autopkg/rustymyers-recipes/
- - QnA
+Deprecated (frozen)
+-------------------
 
- The follwing recipe(s) require @keelysam's recipes https://github.com/autopkg/keeleysam-recipes/
-  - Box
+These apps are abandoned and Intel-only. Their recipes still run but print a deprecation warning, and they will be removed in a future update: Box Sync, VOIP Connect, Fathom, Drobo Dashboard and ChronoViz.
+
+mBlock is also deprecated: Makeblock serves its downloads only after a browser verification puzzle, so its recipe prints a warning and stops without downloading. Import mBlock into Munki by hand until Makeblock offers a direct Mac link.
+
+Checks
+------
+
+`.pre-commit-config.yaml` runs [pre-commit-macadmin](https://github.com/homebysix/pre-commit-macadmin)'s `check-autopkg-recipes` on every PR (through pre-commit.ci). Run it locally with `pre-commit run --all-files`.
+
+Shared processors
+-----------------
+
+`SharedProcessors/` holds two processors:
+
+- `HashVerifier` checks a download against a pinned SHA-256.
+- `URLVersionProber` finds the newest version when a vendor only publishes versioned URLs.
+
+Recipes call them as `com.github.joshua-d-miller.SharedProcessors/<Name>`. Run AutoPkg with `--search-dir SharedProcessors`, or add this repo with `autopkg repo-add`.
+
+Automated checks
+----------------
+
+`.github/workflows/verify-downloads.yml` runs on a macOS GitHub runner:
+
+- **Pull requests:** runs the recipes in the app folders the PR changes.
+- **Every Monday, and on manual runs:** runs every download, munki and pkg recipe. A manual run can be limited to recipes whose path contains some text.
+- **Failures:** a scheduled run that fails opens an issue titled "Weekly recipe check is failing", or comments on the open one. The issue closes itself once a full run passes.
+- **Summary:** each run's summary shows a ✅/❌ table.
+
+`.github/workflows/test-install.yml` is a manual helper. It builds one `.pkg` recipe, installs the package on the runner and lists what landed in `/Applications`.
+
+`.github/workflows/inspect-signature.yml` is a manual helper. It runs one download recipe and prints the `codesign`/`pkgutil` details of what it fetched. Use it when a vendor changes its signing identity.

@@ -1,0 +1,43 @@
+# Manual check that a pkg recipe's package really installs. Useful for the
+# wrapper packages (Logi Options+, Creative Cloud) whose
+# postinstall runs a vendor installer. Run from the Actions tab.
+name: Test pkg install
+
+on:
+  workflow_dispatch:
+    inputs:
+      recipe:
+        description: Path to a .pkg.recipe
+        required: true
+
+jobs:
+  install:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install AutoPkg (latest release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo autopkg/autopkg --pattern 'autopkg-*.pkg' --dir "$RUNNER_TEMP"
+          sudo installer -pkg "$RUNNER_TEMP"/autopkg-*.pkg -target /
+
+      - name: Build, install and report
+        env:
+          RECIPE: ${{ inputs.recipe }}
+        run: |
+          report="$RUNNER_TEMP/report.plist"
+          autopkg run -v --search-dir "$GITHUB_WORKSPACE/SharedProcessors" --report-plist "$report" "$RECIPE"
+          pkg=$(/usr/libexec/PlistBuddy -c 'Print :summary_results:pkg_creator_summary_result:data_rows:0:pkg_path' "$report" 2>/dev/null ||
+                /usr/libexec/PlistBuddy -c 'Print :summary_results:pkg_copier_summary_result:data_rows:0:pkg_path' "$report")
+          echo "Package: $pkg"
+          ls /Applications > "$RUNNER_TEMP/before.txt"
+          sudo installer -verboseR -pkg "$pkg" -target /
+          echo "### New in /Applications" | tee -a "$GITHUB_STEP_SUMMARY"
+          comm -13 "$RUNNER_TEMP/before.txt" <(ls /Applications) | while read -r app; do
+            v=$(defaults read "/Applications/$app/Contents/Info" CFBundleShortVersionString 2>/dev/null)
+            id=$(defaults read "/Applications/$app/Contents/Info" CFBundleIdentifier 2>/dev/null)
+            echo "- $app — $id $v" | tee -a "$GITHUB_STEP_SUMMARY"
+          done

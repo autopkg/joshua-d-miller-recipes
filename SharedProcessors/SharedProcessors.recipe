@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Description</key>
+	<string>Stub recipe so other recipes can use the processors in this directory as com.github.joshua-d-miller.SharedProcessors/ProcessorName.</string>
+	<key>Identifier</key>
+	<string>com.github.joshua-d-miller.SharedProcessors</string>
+	<key>Input</key>
+	<dict/>
+	<key>Process</key>
+	<array/>
+</dict>
+</plist>

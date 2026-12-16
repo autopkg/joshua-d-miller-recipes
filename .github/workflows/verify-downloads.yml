@@ -1,0 +1,113 @@
+name: Verify recipes
+
+on:
+  pull_request:
+    paths: ["**/*.recipe", "SharedProcessors/**", ".github/workflows/verify-downloads.yml"]
+  schedule:
+    - cron: "17 9 * * 1" # weekly, catches vendor URL and signing changes
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Only test recipes whose path contains this text (blank = all)"
+        required: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  verify:
+    runs-on: macos-latest
+    timeout-minutes: 300
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install AutoPkg and Munki tools (latest releases)
+        run: |
+          gh release download --repo autopkg/autopkg --pattern 'autopkg-*.pkg' --dir "$RUNNER_TEMP"
+          gh release download --repo munki/munki --pattern 'munkitools-*.pkg' --dir "$RUNNER_TEMP"
+          sudo installer -pkg "$RUNNER_TEMP"/autopkg-*.pkg -target /
+          sudo installer -pkg "$RUNNER_TEMP"/munkitools-*.pkg -target /
+          repo="$RUNNER_TEMP/munki_repo"
+          mkdir -p "$repo"/{catalogs,icons,manifests,pkgs,pkgsinfo}
+          defaults write com.github.autopkg MUNKI_REPO "$repo"
+          # GitHubReleasesInfoProvider: authenticated API calls avoid the 60/hour anonymous limit.
+          defaults write com.github.autopkg GITHUB_TOKEN "$GH_TOKEN"
+          autopkg version
+
+      - name: Pick recipes
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            # Only the app folders touched by the PR (everything if shared code changed)
+            changed=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+            if echo "$changed" | grep -qE '^(SharedProcessors/|\.github/)'; then
+              find . -name '*.recipe' -not -path './SharedProcessors/*' > recipes.txt
+            else
+              echo "$changed" | grep '\.recipe$' | xargs -I{} dirname {} | sort -u |
+                while read -r d; do [ -d "$d" ] && find "$d" -name '*.recipe'; done > recipes.txt
+            fi
+          else
+            find . -name '*.recipe' -not -path './SharedProcessors/*' | grep -F -- "${{ inputs.only }}" > recipes.txt || true
+          fi
+          # Sorting groups each app and runs download, munki, pkg in that (alphabetical) order
+          LC_ALL=C sort recipes.txt > ordered.txt
+          wc -l < ordered.txt
+
+      - name: Run recipes
+        run: |
+          failed=0 timedout=0
+          printf '| Recipe | Result |\n|---|---|\n' > results.md
+          # INCLUDE_PRERELEASES only affects macOSLAPS and LAPSLens: test their newest builds.
+          while IFS= read -r recipe; do
+            echo "::group::$recipe"
+            # 45-minute cap per recipe: a stalled mirror (curl has no stall timeout) skips one recipe, not the job.
+            # macOS has no `timeout` command; perl's alarm does the same (exit 142 = killed by the alarm).
+            perl -e 'alarm shift; exec @ARGV' 2700 autopkg run -v --search-dir "$GITHUB_WORKSPACE/SharedProcessors" -k INCLUDE_PRERELEASES=YES "$recipe" < /dev/null && rc=0 || rc=$?  # Actions runs bash -e
+            if [ "$rc" -eq 0 ]; then
+              echo "| \`$recipe\` | ✅ |" >> results.md
+            elif [ "$rc" -eq 142 ]; then
+              # A slow network isn't a broken recipe: warn, don't fail the job or open an issue.
+              echo "::warning file=$recipe::timed out after 45 minutes (slow download?)"
+              echo "| \`$recipe\` | ⏱️ timed out |" >> results.md
+              timedout=$((timedout + 1))
+            else
+              echo "::error file=$recipe::recipe failed"
+              echo "| \`$recipe\` | ❌ |" >> results.md
+              failed=$((failed + 1))
+            fi
+            # Keep the runner's disk from filling: caches and imported items are not needed after each run
+            rm -rf ~/Library/AutoPkg/Cache/* "$RUNNER_TEMP"/munki_repo/pkgs/*
+            echo "::endgroup::"
+          done < ordered.txt
+          cat results.md >> "$GITHUB_STEP_SUMMARY"
+          echo "FAILED=$failed" >> "$GITHUB_ENV"
+          echo "TIMEDOUT=$timedout" >> "$GITHUB_ENV"
+          echo "$failed failed, $timedout timed out"
+          [ "$failed" -eq 0 ]
+
+      - name: Open or update the failure issue
+        if: failure() && github.event_name != 'pull_request'
+        run: |
+          title="Weekly recipe check is failing"
+          body=$(printf 'The [recipe check](%s) found %s failing recipe(s).\n\n%s\n' \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" "${FAILED:-?}" "$(grep '❌' results.md 2>/dev/null || echo 'The job failed before running recipes.')")
+          num=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body" --assignee "$GITHUB_REPOSITORY_OWNER" ||
+              gh issue create --title "$title" --body "$body"
+          fi
+
+      - name: Close the failure issue once everything passes
+        # A timed-out recipe wasn't verified, so leave an open issue alone until a clean run.
+        if: success() && github.event_name != 'pull_request' && inputs.only == '' && env.TIMEDOUT == '0'
+        run: |
+          title="Weekly recipe check is failing"
+          for num in $(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[].number'); do
+            gh issue close "$num" --comment "All recipes pass again: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          done

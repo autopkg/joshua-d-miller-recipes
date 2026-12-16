@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Description</key>
+	<string>Downloads the latest Adobe Creative Cloud desktop installer and wraps it in a payload-free package whose postinstall runs it silently.</string>
+	<key>Identifier</key>
+	<string>com.github.joshua-d-miller.pkg.AdobeCreativeCloudInstaller</string>
+	<key>Input</key>
+	<dict>
+		<key>NAME</key>
+		<string>Adobe Creative Cloud</string>
+		<key>PKG_ID</key>
+		<string>com.github.joshua-d-miller.pkg.AdobeCreativeCloudInstaller</string>
+	</dict>
+	<key>MinimumVersion</key>
+	<string>2.3</string>
+	<key>ParentRecipe</key>
+	<string>com.github.joshua-d-miller.download.AdobeCreativeCloudInstaller</string>
+	<key>Process</key>
+	<array>
+		<dict>
+			<key>Processor</key>
+			<string>PkgRootCreator</string>
+			<key>Arguments</key>
+			<dict>
+				<key>pkgroot</key>
+				<string>%RECIPE_CACHE_DIR%/pkgroot</string>
+				<key>pkgdirs</key>
+				<dict/>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>PkgRootCreator</string>
+			<key>Arguments</key>
+			<dict>
+				<key>pkgroot</key>
+				<string>%RECIPE_CACHE_DIR%/Scripts</string>
+				<key>pkgdirs</key>
+				<dict/>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>FileCreator</string>
+			<key>Arguments</key>
+			<dict>
+				<key>file_path</key>
+				<string>%RECIPE_CACHE_DIR%/Scripts/postinstall</string>
+				<key>file_mode</key>
+				<string>0755</string>
+				<key>file_content</key>
+				<string>#!/bin/bash
+# Runs Adobe's Creative Cloud installer from the disk image bundled next to this script.
+set -euo pipefail
+mnt=$(mktemp -d /private/tmp/ccinstall.XXXXXX)
+/usr/bin/hdiutil attach -nobrowse -readonly -noverify -mountpoint "$mnt" "$(dirname "$0")/CreativeCloud.dmg"
+trap '/usr/bin/hdiutil detach "$mnt" -force -quiet; rmdir "$mnt"' EXIT
+"$mnt/Install.app/Contents/MacOS/Install" --mode=silent
+</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>Copier</string>
+			<key>Arguments</key>
+			<dict>
+				<key>source_path</key>
+				<string>%pathname%</string>
+				<key>destination_path</key>
+				<string>%RECIPE_CACHE_DIR%/Scripts/CreativeCloud.dmg</string>
+				<key>overwrite</key>
+				<true/>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>PkgCreator</string>
+			<key>Arguments</key>
+			<dict>
+				<key>pkg_request</key>
+				<dict>
+					<key>pkgname</key>
+					<string>%NAME%-%ARCH%-%cc_version%.%cc_build%</string>
+					<key>id</key>
+					<string>%PKG_ID%.%ARCH%</string>
+					<key>version</key>
+					<string>%cc_version%.%cc_build%</string>
+					<key>pkgroot</key>
+					<string>%RECIPE_CACHE_DIR%/pkgroot</string>
+					<key>scripts</key>
+					<string>%RECIPE_CACHE_DIR%/Scripts</string>
+					<key>pkgdir</key>
+					<string>%RECIPE_CACHE_DIR%</string>
+					<key>options</key>
+					<string>purge_ds_store</string>
+					<key>chown</key>
+					<array/>
+				</dict>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>

@@ -46,7 +46,7 @@
 	<key>MinimumVersion</key>
 	<string>1.0</string>
 	<key>ParentRecipe</key>
-	<string>com.github.nstrauss.download.OBS</string>
+	<string>com.github.joshua-d-miller.download.OBS</string>
 	<key>Process</key>
 	<array>
 		<dict>

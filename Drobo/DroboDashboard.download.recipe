@@ -12,9 +12,18 @@
 		<string>DroboDashboard</string>
 	</dict>
 	<key>MinimumVersion</key>
-	<string>0.2.9</string>
+	<string>2.1</string>
 	<key>Process</key>
 	<array>
+		<dict>
+			<key>Processor</key>
+			<string>DeprecationWarning</string>
+			<key>Arguments</key>
+			<dict>
+				<key>warning_message</key>
+				<string>Drobo has gone out of business; Drobo Dashboard gets no further updates. This app is Intel-only and will stop working when Rosetta is retired. These recipes are frozen and will be removed in a future update.</string>
+			</dict>
+		</dict>
         <dict>
         	<key>Processor</key>
         	<string>URLDownloader</string>
@@ -32,17 +41,13 @@
 		</dict>
 		<dict>
 			<key>Processor</key>
-			<string>CodeSignatureVerifier</string>
+			<string>com.github.joshua-d-miller.SharedProcessors/HashVerifier</string>
+			<key>Comment</key>
+			<string>Drobo has ceased trading and its installer certificate (Drobo, Inc. 7L83S9698G) expired in 2022; pinned hash of the file served since 2021-02-26 (Dashboard 3.6.1).</string>
 			<key>Arguments</key>
 			<dict>
-				<key>input_path</key>
-				<string>%pathname%/Install.app/Contents/Resources/Drobo_Dashboard_Installer_*.pkg</string>
-				<key>expected_authority_names</key>
-				<array>
-					<string>Developer ID Installer: Drobo, Inc. (7L83S9698G)</string>
-					<string>Developer ID Certification Authority</string>
-					<string>Apple Root CA</string>
-				</array>
+				<key>expected_sha256</key>
+				<string>65379a749af92e520d59560c5270e4e29888553f14f29626db90ea89f9e87fab</string>
 			</dict>
 		</dict>
 	</array>
