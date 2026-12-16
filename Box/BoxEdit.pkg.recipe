@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>Description</key>
-	<string>Downloads the latest Box Edit and packages its helper apps into /Library/Application Support/Box/Box Edit.</string>
+	<string>Downloads the latest Box Tools and packages Box Edit and its helper apps into /Library/Application Support/Box/Box Edit, with a LaunchAgent that starts Box Edit and Box Local Com Server at login. Box's own BoxToolsInstaller.pkg only installs into the current user's home folder, so it cannot be pushed by a management tool running as root.</string>
 	<key>Identifier</key>
 	<string>com.github.joshua-d-miller.pkg.boxedit</string>
 	<key>Input</key>
@@ -44,7 +44,9 @@
 					<key>Library/Application Support/Box</key>
 					<string>0755</string>
 					<key>Library/Application Support/Box/Box Edit</key>
-					<string>0775</string>
+					<string>0755</string>
+					<key>Library/LaunchAgents</key>
+					<string>0755</string>
 				</dict>
 			</dict>
 		</dict>
@@ -89,6 +91,92 @@
 		</dict>
 		<dict>
 			<key>Processor</key>
+			<string>Copier</string>
+			<key>Arguments</key>
+			<dict>
+				<key>source_path</key>
+				<string>%pathname%/Install Box Tools.app/Contents/Resources/Box Tools Custom Apps.app</string>
+				<key>destination_path</key>
+				<string>%RECIPE_CACHE_DIR%/pkgroot/Library/Application Support/Box/Box Edit/Box Tools Custom Apps.app</string>
+				<key>overwrite</key>
+				<true/>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>FileCreator</string>
+			<key>Arguments</key>
+			<dict>
+				<key>file_path</key>
+				<string>%RECIPE_CACHE_DIR%/pkgroot/Library/LaunchAgents/com.box.boxedit.autopkg.plist</string>
+				<key>file_mode</key>
+				<string>0644</string>
+				<key>file_content</key>
+				<string>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"&gt;
+&lt;plist version="1.0"&gt;
+&lt;dict&gt;
+	&lt;key&gt;Label&lt;/key&gt;
+	&lt;string&gt;com.box.boxedit.autopkg&lt;/string&gt;
+	&lt;key&gt;LimitLoadToSessionType&lt;/key&gt;
+	&lt;string&gt;Aqua&lt;/string&gt;
+	&lt;key&gt;ProgramArguments&lt;/key&gt;
+	&lt;array&gt;
+		&lt;string&gt;/usr/bin/open&lt;/string&gt;
+		&lt;string&gt;-g&lt;/string&gt;
+		&lt;string&gt;/Library/Application Support/Box/Box Edit/Box Edit.app&lt;/string&gt;
+		&lt;string&gt;/Library/Application Support/Box/Box Edit/Box Local Com Server.app&lt;/string&gt;
+	&lt;/array&gt;
+	&lt;key&gt;RunAtLoad&lt;/key&gt;
+	&lt;true/&gt;
+&lt;/dict&gt;
+&lt;/plist&gt;
+</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>FileCreator</string>
+			<key>Arguments</key>
+			<dict>
+				<key>file_path</key>
+				<string>%RECIPE_CACHE_DIR%/Scripts/preinstall</string>
+				<key>file_mode</key>
+				<string>0755</string>
+				<key>file_content</key>
+				<string>#!/bin/sh
+# Quit Box Tools so the bundles can be replaced.
+/usr/bin/killall "Box Edit" "Box Local Com Server" "Box Device Trust" "Box Tools Custom Apps" BoxEditFinderExtension 2&gt;/dev/null
+# Remove the login script and LaunchAgent written by the 2015 Munki postinstall.
+/bin/rm -f /Library/LaunchAgents/edu.psu.educ.boxedit.plist "/Library/Scripts/EDUC/Box Edit"
+/bin/rmdir /Library/Scripts/EDUC 2&gt;/dev/null
+exit 0
+</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>FileCreator</string>
+			<key>Arguments</key>
+			<dict>
+				<key>file_path</key>
+				<string>%RECIPE_CACHE_DIR%/Scripts/postinstall</string>
+				<key>file_mode</key>
+				<string>0755</string>
+				<key>file_content</key>
+				<string>#!/bin/sh
+# Start Box Edit for whoever is logged in now; everyone else gets it at login.
+uid=$(/usr/bin/stat -f %u /dev/console)
+if [ "$3" = "/" ] &amp;&amp; [ "$uid" -gt 0 ]; then
+  /bin/launchctl bootout "gui/$uid/com.box.boxedit.autopkg" 2&gt;/dev/null
+  /bin/launchctl bootstrap "gui/$uid" "/Library/LaunchAgents/com.box.boxedit.autopkg.plist"
+fi
+exit 0
+</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
 			<string>PkgCreator</string>
 			<key>Arguments</key>
 			<dict>
@@ -114,9 +202,11 @@
 							<key>user</key>
 							<string>root</string>
 							<key>group</key>
-							<string>admin</string>
+							<string>wheel</string>
 						</dict>
 					</array>
+					<key>scripts</key>
+					<string>%RECIPE_CACHE_DIR%/Scripts</string>
 				</dict>
 			</dict>
 		</dict>
