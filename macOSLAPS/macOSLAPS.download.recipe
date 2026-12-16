@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Description</key>
+	<string>Downloads the latest macOSLAPS installer package from GitHub.
+
+PKG_VARIANT picks the package: empty for the full package, "-Binary" for the app only, "-LD" for the LaunchDaemons only. Set INCLUDE_PRERELEASES to a non-empty value to follow prereleases (4.0 is in prerelease; 3.0.4 is the latest stable release).</string>
+	<key>Identifier</key>
+	<string>com.github.joshua-d-miller.download.macOSLAPS</string>
+	<key>Input</key>
+	<dict>
+		<key>NAME</key>
+		<string>macOSLAPS</string>
+		<key>INCLUDE_PRERELEASES</key>
+		<string></string>
+		<key>PKG_VARIANT</key>
+		<string></string>
+	</dict>
+	<key>MinimumVersion</key>
+	<string>2.3</string>
+	<key>Process</key>
+	<array>
+		<dict>
+			<key>Processor</key>
+			<string>GitHubReleasesInfoProvider</string>
+			<key>Arguments</key>
+			<dict>
+				<key>github_repo</key>
+				<string>joshua-d-miller/macOSLAPS</string>
+				<key>asset_regex</key>
+				<string>^macOSLAPS%PKG_VARIANT%-[\d.]+\.pkg$</string>
+				<key>include_prereleases</key>
+				<string>%INCLUDE_PRERELEASES%</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>URLDownloader</string>
+			<key>Arguments</key>
+			<dict>
+				<key>url</key>
+				<string>%url%</string>
+				<key>filename</key>
+				<string>%NAME%-%version%.pkg</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>EndOfCheckPhase</string>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>CodeSignatureVerifier</string>
+			<key>Arguments</key>
+			<dict>
+				<key>input_path</key>
+				<string>%pathname%</string>
+				<key>expected_authority_names</key>
+				<array>
+					<string>Developer ID Installer: Joshua Miller (9UYK4F9BSM)</string>
+					<string>Developer ID Certification Authority</string>
+					<string>Apple Root CA</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>

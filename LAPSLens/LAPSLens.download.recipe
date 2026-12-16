@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Description</key>
+	<string>Downloads the latest LAPSLens installer package from GitHub.
+
+LAPSLens 3.0 is only published as prereleases so far, so INCLUDE_PRERELEASES defaults to on. Set it to an empty string once 3.0 has a stable release. (2.0.0 was "LAPS for macOS", a different app shipped as a zip, and is not covered.)</string>
+	<key>Identifier</key>
+	<string>com.github.joshua-d-miller.download.LAPSLens</string>
+	<key>Input</key>
+	<dict>
+		<key>NAME</key>
+		<string>LAPSLens</string>
+		<key>INCLUDE_PRERELEASES</key>
+		<string>YES</string>
+	</dict>
+	<key>MinimumVersion</key>
+	<string>2.3</string>
+	<key>Process</key>
+	<array>
+		<dict>
+			<key>Processor</key>
+			<string>GitHubReleasesInfoProvider</string>
+			<key>Arguments</key>
+			<dict>
+				<key>github_repo</key>
+				<string>joshua-d-miller/LAPSLens</string>
+				<key>asset_regex</key>
+				<string>^LAPSLens-[\d.]+\.pkg$</string>
+				<key>include_prereleases</key>
+				<string>%INCLUDE_PRERELEASES%</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>URLDownloader</string>
+			<key>Arguments</key>
+			<dict>
+				<key>url</key>
+				<string>%url%</string>
+				<key>filename</key>
+				<string>%NAME%-%version%.pkg</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>EndOfCheckPhase</string>
+		</dict>
+		<dict>
+			<key>Processor</key>
+			<string>CodeSignatureVerifier</string>
+			<key>Arguments</key>
+			<dict>
+				<key>input_path</key>
+				<string>%pathname%</string>
+				<key>expected_authority_names</key>
+				<array>
+					<string>Developer ID Installer: Joshua Miller (9UYK4F9BSM)</string>
+					<string>Developer ID Certification Authority</string>
+					<string>Apple Root CA</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>
