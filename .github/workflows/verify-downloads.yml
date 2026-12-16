@@ -1,0 +1,46 @@
+name: Verify download recipes
+
+on:
+  pull_request:
+    paths: ["**/*.recipe", ".github/workflows/verify-downloads.yml"]
+  push:
+    branches: [master]
+    paths: ["**/*.recipe", ".github/workflows/verify-downloads.yml"]
+  schedule:
+    - cron: "17 9 * * 1" # weekly, catches vendor URL changes
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install AutoPkg (latest release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo autopkg/autopkg --pattern 'autopkg-*.pkg' --dir "$RUNNER_TEMP"
+          sudo installer -pkg "$RUNNER_TEMP"/autopkg-*.pkg -target /
+          autopkg version
+
+      - name: Run every download recipe
+        run: |
+          failed=()
+          echo "| Recipe | Result |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r -d '' recipe; do
+            echo "::group::$recipe"
+            # Runs URL discovery, the download, and CodeSignatureVerifier where the recipe has it
+            if autopkg run -v "$recipe"; then
+              echo "| $recipe | ✅ |" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::error file=$recipe::download/verification failed"
+              echo "| $recipe | ❌ |" >> "$GITHUB_STEP_SUMMARY"
+              failed+=("$recipe")
+            fi
+            echo "::endgroup::"
+          done < <(find . -name '*.download.recipe' -not -path './.git/*' -print0 | sort -z)
+          echo "${#failed[@]} failed"
+          [ ${#failed[@]} -eq 0 ]
