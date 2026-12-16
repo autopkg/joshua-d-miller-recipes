@@ -1,5 +1,5 @@
 # Manual check that a pkg recipe's package really installs. Useful for the
-# wrapper packages (Amazon Music, Logi Options+, Creative Cloud) whose
+# wrapper packages (Logi Options+, Creative Cloud) whose
 # postinstall runs a vendor installer. Run from the Actions tab.
 name: Test pkg install
 

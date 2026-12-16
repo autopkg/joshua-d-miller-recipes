@@ -11,7 +11,7 @@ Every app has three recipes:
 
 All parent recipes and processors live in this repo, so no other recipe repos need to be added. IBM QnA is the BigFix agent imported under another name, so it reuses `HCL/BigFix.download` and has no recipes of its own.
 
-Amazon Music, Logi Options+ and Adobe Creative Cloud only ship vendor installer apps. Their `.pkg` recipes build a package with no payload: the vendor installer is bundled with it and a postinstall script runs it silently. Amazon's installer is Intel-only, so its package installs Rosetta on Apple silicon first if needed.
+Logi Options+ and Adobe Creative Cloud only ship vendor installer apps. Their `.pkg` recipes build a package with no payload: the vendor installer is bundled with it and a postinstall script runs it silently.
 
 Shared processors
 -----------------
