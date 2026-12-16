@@ -5,7 +5,7 @@
 	<key>Description</key>
 	<string>Downloads the latest NVivo for Mac from Lumivero. Set MAJOR_VERSION to follow a newer major release (the download folder is NVivo&lt;MAJOR_VERSION&gt;forMac).
 
-NVivo for Mac is Intel-only (NVivo 15.7.0 ships an x86_64 binary) and needs Rosetta 2, which Apple is retiring. See Lumivero's statement: https://community.lumivero.com/s/article/NVivo---Apple-Silicon-version</string>
+NVivo for Mac is Intel-only (NVivo 15.7.0 ships an x86_64 binary) and needs Rosetta 2. Lumivero says it intends to ship a native Apple silicon version before macOS 28 (late 2027), which drops Rosetta for Intel apps. When it does, check the signature and bundle identifier here still match. Lumivero article (July 2026): https://community.lumivero.com/s/article/NVivo---Apple-Silicon-version</string>
 	<key>Identifier</key>
 	<string>com.github.joshua-d-miller.download.nvivo</string>
 	<key>Input</key>

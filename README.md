@@ -13,7 +13,7 @@ All parent recipes and processors live in this repo, so no other recipe repos ne
 
 Logi Options+ and Adobe Creative Cloud only ship vendor installer apps. Their `.pkg` recipes build a package with no payload: the vendor installer is bundled with it and a postinstall script runs it silently.
 
-NVivo is still Intel-only and needs Rosetta 2; Lumivero has no Apple silicon build. See [their statement](https://community.lumivero.com/s/article/NVivo---Apple-Silicon-version).
+NVivo for Mac is still Intel-only and needs Rosetta 2. Lumivero says it intends to ship a native Apple silicon version before macOS 28 (late 2027), the first macOS without Rosetta for Intel apps. See [their article](https://community.lumivero.com/s/article/NVivo---Apple-Silicon-version).
 
 Deprecated (frozen)
 -------------------
