@@ -31,7 +31,7 @@
             <key>category</key>
             <string>%MUNKI_CATEGORY%</string>
             <key>developer</key>
-            <string>Fujitsu</string>
+            <string>Ricoh (PFU)</string>
         </dict>
     </dict>
     <key>MinimumVersion</key>
