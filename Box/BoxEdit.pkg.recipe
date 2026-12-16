@@ -136,6 +136,17 @@
 		</dict>
 		<dict>
 			<key>Processor</key>
+			<string>PkgRootCreator</string>
+			<key>Arguments</key>
+			<dict>
+				<key>pkgroot</key>
+				<string>%RECIPE_CACHE_DIR%/Scripts</string>
+				<key>pkgdirs</key>
+				<dict/>
+			</dict>
+		</dict>
+		<dict>
+			<key>Processor</key>
 			<string>FileCreator</string>
 			<key>Arguments</key>
 			<dict>

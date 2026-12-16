@@ -12,7 +12,7 @@
 		<string>Box Sync</string>
 	</dict>
 	<key>MinimumVersion</key>
-	<string>2.3</string>
+	<string>2.4.1</string>
 	<key>ParentRecipe</key>
 	<string>com.github.joshua-d-miller.download.boxsync</string>
 	<key>Process</key>
@@ -24,6 +24,8 @@
 			<dict>
 				<key>app_path</key>
 				<string>%pathname%/Box Sync.app</string>
+				<key>version_key</key>
+				<string>CFBundleVersion</string>
 			</dict>
 		</dict>
 	</array>

@@ -26,8 +26,8 @@
 				<string>%DOWNLOAD_URL%</string>
 				<key>request_headers</key>
 				<dict>
-						<key>user-agent</key>
-						<string>%USER_AGENT%</string>
+					<key>user-agent</key>
+					<string>%USER_AGENT%</string>
 				</dict>
 				<key>filename</key>
 				<string>%NAME%.zip</string>
@@ -54,7 +54,7 @@
 				<key>input_path</key>
 				<string>%RECIPE_CACHE_DIR%/%NAME%/GeoGebra Classic 6.app</string>
 				<key>requirement</key>
-				<string>identifier "org.geogebra6.mac" and anchor apple generic and certificate leaf[subject.CN] = "Apple Distribution: Internationales GeoGebra Institut, \"IGI\" (T9W862P4D2)" and certificate 1[field.1.2.840.113635.100.6.2.1] /* exists */</string>
+				<string>identifier "org.geogebra6.mac" and anchor apple generic and certificate leaf[subject.CN] = "Apple Distribution: GeoGebra GmbH (W5S878FTRC)" and certificate 1[field.1.2.840.113635.100.6.2.1] /* exists */</string>
 			</dict>
 		</dict>
 	</array>

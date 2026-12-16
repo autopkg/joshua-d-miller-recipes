@@ -32,13 +32,13 @@
 		</dict>
 		<dict>
 			<key>Processor</key>
-			<string>PathDeleter</string>
+			<string>PkgRootCreator</string>
 			<key>Arguments</key>
 			<dict>
-				<key>path_list</key>
-				<array>
-					<string>%RECIPE_CACHE_DIR%/Scripts</string>
-				</array>
+				<key>pkgroot</key>
+				<string>%RECIPE_CACHE_DIR%/Scripts</string>
+				<key>pkgdirs</key>
+				<dict/>
 			</dict>
 		</dict>
 		<dict>
