@@ -41,6 +41,17 @@
 			<key>Processor</key>
 			<string>EndOfCheckPhase</string>
 		</dict>
+        <dict>
+            <key>Processor</key>
+            <string>com.github.joshua-d-miller.SharedProcessors/HashVerifier</string>
+            <key>Comment</key>
+            <string>Vendor doesn't sign with a valid Developer ID; pinned hash of the file served since 2014-12-09 (VoipConnect_1.00.pkg).</string>
+            <key>Arguments</key>
+            <dict>
+                <key>expected_sha256</key>
+                <string>05f80c472e012dce9efeadbfc213e91e63db967972f5757b2ca61faf4564c9ec</string>
+            </dict>
+        </dict>
 	</array>
 </dict>
 </plist>

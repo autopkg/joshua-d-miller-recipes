@@ -33,7 +33,7 @@ jobs:
           while IFS= read -r -d '' recipe; do
             echo "::group::$recipe"
             # Runs URL discovery, the download, and CodeSignatureVerifier where the recipe has it
-            if autopkg run -v "$recipe"; then
+            if autopkg run -v --search-dir "$GITHUB_WORKSPACE/SharedProcessors" "$recipe"; then
               echo "| $recipe | ✅ |" >> "$GITHUB_STEP_SUMMARY"
             else
               echo "::error file=$recipe::download/verification failed"

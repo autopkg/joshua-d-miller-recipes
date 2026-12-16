@@ -30,6 +30,17 @@
 			<key>Processor</key>
 			<string>EndOfCheckPhase</string>
 		</dict>
+        <dict>
+            <key>Processor</key>
+            <string>com.github.joshua-d-miller.SharedProcessors/HashVerifier</string>
+            <key>Comment</key>
+            <string>Vendor doesn't sign with a valid Developer ID; pinned hash of the file served since 2014-04-24.</string>
+            <key>Arguments</key>
+            <dict>
+                <key>expected_sha256</key>
+                <string>67474b8b400222291753e8e22f01e63e42853806dcbb2468ddbd4d4bedb2afac</string>
+            </dict>
+        </dict>
 	</array>
 </dict>
 </plist>
