@@ -5,7 +5,7 @@
 	<key>Description</key>
 	<string>Downloads the latest LAPSLens installer package from GitHub.
 
-LAPSLens 3.0 is only published as prereleases so far, so INCLUDE_PRERELEASES defaults to on. Set it to an empty string once 3.0 has a stable release. (2.0.0 was "LAPS for macOS", a different app shipped as a zip, and is not covered.)</string>
+Set INCLUDE_PRERELEASES to a non-empty value to follow prereleases. LAPSLens 3.0 has only prereleases so far, so the recipe finds nothing until it has a stable release unless this is set. (2.0.0 was "LAPS for macOS", a different app shipped as a zip, and is not covered.)</string>
 	<key>Identifier</key>
 	<string>com.github.joshua-d-miller.download.LAPSLens</string>
 	<key>Input</key>
@@ -13,7 +13,7 @@ LAPSLens 3.0 is only published as prereleases so far, so INCLUDE_PRERELEASES def
 		<key>NAME</key>
 		<string>LAPSLens</string>
 		<key>INCLUDE_PRERELEASES</key>
-		<string>YES</string>
+		<string></string>
 	</dict>
 	<key>MinimumVersion</key>
 	<string>2.3</string>

@@ -62,9 +62,10 @@ jobs:
         run: |
           failed=0
           printf '| Recipe | Result |\n|---|---|\n' > results.md
+          # INCLUDE_PRERELEASES only affects macOSLAPS and LAPSLens: test their newest builds.
           while IFS= read -r recipe; do
             echo "::group::$recipe"
-            if autopkg run -v --search-dir "$GITHUB_WORKSPACE/SharedProcessors" "$recipe"; then
+            if autopkg run -v --search-dir "$GITHUB_WORKSPACE/SharedProcessors" -k INCLUDE_PRERELEASES=YES "$recipe"; then
               echo "| \`$recipe\` | ✅ |" >> results.md
             else
               echo "::error file=$recipe::recipe failed"

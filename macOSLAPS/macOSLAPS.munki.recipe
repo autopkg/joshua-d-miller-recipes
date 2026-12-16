@@ -30,6 +30,23 @@
 			<string>%NAME%</string>
 			<key>unattended_install</key>
 			<true/>
+			<key>uninstallable</key>
+			<true/>
+			<key>uninstall_method</key>
+			<string>uninstall_script</string>
+			<key>uninstall_script</key>
+			<string>#!/bin/sh
+# macOSLAPS 4.0 and later ship their own uninstaller. It keeps the stored password
+# in the System keychain so a reinstall picks up where it left off.
+s=/Applications/macOSLAPS.app/Contents/Resources/uninstall.sh
+[ -x "$s" ] &amp;&amp; exec "$s"
+# 3.x has no uninstaller: remove its LaunchDaemon, binaries, path entry and receipts.
+/bin/launchctl bootout system/edu.psu.macoslaps-check 2&gt;/dev/null
+/bin/rm -rf /Library/LaunchDaemons/edu.psu.macoslaps-check.plist /usr/local/laps /etc/paths.d/laps
+/usr/sbin/pkgutil --forget edu.psu.macOSLAPS &gt;/dev/null 2&gt;&amp;1
+/usr/sbin/pkgutil --forget edu.psu.macOSLAPS-check &gt;/dev/null 2&gt;&amp;1
+exit 0
+</string>
 		</dict>
 	</dict>
 	<key>MinimumVersion</key>
