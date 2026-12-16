@@ -10,8 +10,9 @@
     <dict>
         <key>NAME</key>
         <string>DYMO Label</string>
+        <!-- Pinned: dymo.com pages sit behind a Cloudflare bot check, and 8.7.5 is the final DYMO Label 8 release (superseded by DYMO Connect). -->
         <key>url</key>
-        <string>http://labelwriter.com/software/dymoconnect/binaries/DLS8Setup.dmg</string>
+        <string>https://download.dymo.com/dymo/Software/Mac/DLS8Setup.8.7.5.dmg</string>
         <key>USER_AGENT</key>
         <string>Mozilla/5.0 (Macintosh; Intel Mac OS X 11_2_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.150 Safari/537.36 Edg/88.0.705.63</string>
     </dict>
