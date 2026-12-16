@@ -59,13 +59,21 @@ jobs:
 
       - name: Run recipes
         run: |
-          failed=0
+          failed=0 timedout=0
           printf '| Recipe | Result |\n|---|---|\n' > results.md
           # INCLUDE_PRERELEASES only affects macOSLAPS and LAPSLens: test their newest builds.
           while IFS= read -r recipe; do
             echo "::group::$recipe"
-            if autopkg run -v --search-dir "$GITHUB_WORKSPACE/SharedProcessors" -k INCLUDE_PRERELEASES=YES "$recipe"; then
+            # 45-minute cap per recipe: a stalled mirror (curl has no stall timeout) skips one recipe, not the job.
+            # macOS has no `timeout` command; perl's alarm does the same (exit 142 = killed by the alarm).
+            perl -e 'alarm shift; exec @ARGV' 2700 autopkg run -v --search-dir "$GITHUB_WORKSPACE/SharedProcessors" -k INCLUDE_PRERELEASES=YES "$recipe" < /dev/null && rc=0 || rc=$?  # Actions runs bash -e
+            if [ "$rc" -eq 0 ]; then
               echo "| \`$recipe\` | ✅ |" >> results.md
+            elif [ "$rc" -eq 142 ]; then
+              # A slow network isn't a broken recipe: warn, don't fail the job or open an issue.
+              echo "::warning file=$recipe::timed out after 45 minutes (slow download?)"
+              echo "| \`$recipe\` | ⏱️ timed out |" >> results.md
+              timedout=$((timedout + 1))
             else
               echo "::error file=$recipe::recipe failed"
               echo "| \`$recipe\` | ❌ |" >> results.md
@@ -77,7 +85,8 @@ jobs:
           done < ordered.txt
           cat results.md >> "$GITHUB_STEP_SUMMARY"
           echo "FAILED=$failed" >> "$GITHUB_ENV"
-          echo "$failed failed"
+          echo "TIMEDOUT=$timedout" >> "$GITHUB_ENV"
+          echo "$failed failed, $timedout timed out"
           [ "$failed" -eq 0 ]
 
       - name: Open or update the failure issue
@@ -95,7 +104,8 @@ jobs:
           fi
 
       - name: Close the failure issue once everything passes
-        if: success() && github.event_name != 'pull_request' && inputs.only == ''
+        # A timed-out recipe wasn't verified, so leave an open issue alone until a clean run.
+        if: success() && github.event_name != 'pull_request' && inputs.only == '' && env.TIMEDOUT == '0'
         run: |
           title="Weekly recipe check is failing"
           for num in $(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[].number'); do
