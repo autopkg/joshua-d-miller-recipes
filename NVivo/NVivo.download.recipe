@@ -3,7 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>Description</key>
-	<string>Downloads the latest NVivo for Mac from Lumivero. Set MAJOR_VERSION to follow a newer major release (the download folder is NVivo&lt;MAJOR_VERSION&gt;forMac).</string>
+	<string>Downloads the latest NVivo for Mac from Lumivero. Set MAJOR_VERSION to follow a newer major release (the download folder is NVivo&lt;MAJOR_VERSION&gt;forMac).
+
+NVivo for Mac is Intel-only (NVivo 15.7.0 ships an x86_64 binary) and needs Rosetta 2, which Apple is retiring. See Lumivero's statement: https://community.lumivero.com/s/article/NVivo---Apple-Silicon-version</string>
 	<key>Identifier</key>
 	<string>com.github.joshua-d-miller.download.nvivo</string>
 	<key>Input</key>
