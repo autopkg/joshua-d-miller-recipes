@@ -3,9 +3,6 @@ name: Verify recipes
 on:
   pull_request:
     paths: ["**/*.recipe", "SharedProcessors/**", ".github/workflows/verify-downloads.yml"]
-  push:
-    branches: [master]
-    paths: ["**/*.recipe", "SharedProcessors/**", ".github/workflows/verify-downloads.yml"]
   schedule:
     - cron: "17 9 * * 1" # weekly, catches vendor URL and signing changes
   workflow_dispatch:

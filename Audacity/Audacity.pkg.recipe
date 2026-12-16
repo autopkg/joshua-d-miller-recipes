@@ -24,8 +24,12 @@
 			<dict>
 				<key>app_path</key>
 				<string>%pathname%/Audacity*.app</string>
+				<key>version</key>
+				<string></string>
 			</dict>
 		</dict>
 	</array>
+	<key>Comment</key>
+	<string>version is blanked so AppPkgCreator reads the app's own version; the GitHub tag name is not a valid package version.</string>
 </dict>
 </plist>

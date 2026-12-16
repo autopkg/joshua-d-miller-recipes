@@ -24,6 +24,8 @@
 			<dict>
 				<key>app_path</key>
 				<string>%pathname%/UltiMaker Cura.app</string>
+				<key>bundleid</key>
+				<string>nl.ultimaker.cura</string>
 			</dict>
 		</dict>
 	</array>
