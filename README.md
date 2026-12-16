@@ -22,6 +22,11 @@ These apps are abandoned and Intel-only. Their recipes still run but print a dep
 
 mBlock is also deprecated: Makeblock serves its downloads only after a browser verification puzzle, so its recipe prints a warning and stops without downloading. Import mBlock into Munki by hand until Makeblock offers a direct Mac link.
 
+Checks
+------
+
+`.pre-commit-config.yaml` runs [pre-commit-macadmin](https://github.com/homebysix/pre-commit-macadmin)'s `check-autopkg-recipes` on every PR (through pre-commit.ci). Run it locally with `pre-commit run --all-files`.
+
 Shared processors
 -----------------
 

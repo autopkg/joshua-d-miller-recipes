@@ -16,7 +16,7 @@ NVivo for Mac is Intel-only (NVivo 15.7.0 ships an x86_64 binary) and needs Rose
 		<string>15</string>
 	</dict>
 	<key>MinimumVersion</key>
-	<string>0.2.0</string>
+	<string>0.4.1</string>
 	<key>Process</key>
 	<array>
 		<dict>

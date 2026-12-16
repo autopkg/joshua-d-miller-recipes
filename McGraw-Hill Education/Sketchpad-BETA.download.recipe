@@ -7,7 +7,7 @@
 	<key>Identifier</key>
 	<string>com.github.joshua-d-miller.download.sketchpadbeta</string>
 	<key>MinimumVersion</key>
-	<string>0.3.0</string>
+	<string>0.4.1</string>
 	<key>Input</key>
 	<dict>
 		<key>NAME</key>
