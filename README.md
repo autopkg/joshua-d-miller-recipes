@@ -18,7 +18,7 @@ NVivo for Mac is still Intel-only and needs Rosetta 2. Lumivero says it intends 
 Deprecated (frozen)
 -------------------
 
-These apps are abandoned and Intel-only. Their recipes still run but print a deprecation warning, and they will be removed in a future update: Box Sync, VOIP Connect, Fathom, Drobo Dashboard, ChronoViz and Bookry Uploader.
+These apps are abandoned and Intel-only. Their recipes still run but print a deprecation warning, and they will be removed in a future update: Box Sync, VOIP Connect, Fathom, Drobo Dashboard and ChronoViz.
 
 Shared processors
 -----------------
