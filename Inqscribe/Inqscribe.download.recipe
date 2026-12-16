@@ -23,7 +23,7 @@
                 <key>url</key>
                 <string>https://www.inqscribe.com/download.html</string>
                 <key>re_pattern</key>
-                <string>(?P&lt;url&gt;files\.inqscribe\.com\/InqScribe_.*?\.dmg).*&lt;br&gt;\n.*&lt;br&gt;\n.*current version</string>
+                <string>href="(?P&lt;url&gt;https://files\.inqscribe\.com/InqScribe_[\d.]+\.dmg)"</string>
             </dict>
         </dict>
         <dict>
