@@ -9,7 +9,7 @@ Every app has three recipes:
 - `.munki` imports it into Munki.
 - `.pkg` builds an installer package.
 
-All parent recipes and processors live in this repo, so no other recipe repos need to be added. IBM QnA is the BigFix agent imported under another name, so it reuses `HCL/BigFix.download` and has no recipes of its own.
+All parent recipes and processors live in this repo, so no other recipe repos need to be added. QnA (`HCL/QnA.munki`) is the BigFix client imported under another name, so it reuses `HCL/BigFix.download` and has no download or pkg recipe of its own.
 
 Logi Options+ and Adobe Creative Cloud only ship vendor installer apps. Their `.pkg` recipes build a package with no payload: the vendor installer is bundled with it and a postinstall script runs it silently.
 
