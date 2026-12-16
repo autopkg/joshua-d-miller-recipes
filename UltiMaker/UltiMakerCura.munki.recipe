@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Description</key>
+	<string>Downloads the latest UltiMaker Cura and imports it into Munki.</string>
+	<key>Identifier</key>
+	<string>com.github.joshua-d-miller.autopkg.munki.UltiMakerCura</string>
+	<key>Input</key>
+	<dict>
+		<key>MUNKI_REPO_SUBDIR</key>
+		<string>apps/ultimaker</string>
+		<key>NAME</key>
+		<string>UltiMaker Cura</string>
+		<key>pkginfo</key>
+		<dict>
+			<key>catalogs</key>
+			<array>
+				<string>testing</string>
+			</array>
+			<key>category</key>
+			<string>3D Printing</string>
+			<key>developer</key>
+			<string>UltiMaker</string>
+			<key>description</key>
+			<string>UltiMaker Cura prepares 3D models for printing on UltiMaker and MakerBot printers and many others. It replaces MakerBot Print.</string>
+			<key>display_name</key>
+			<string>UltiMaker Cura</string>
+			<key>name</key>
+			<string>UltiMakerCura</string>
+			<key>unattended_install</key>
+			<true/>
+		</dict>
+	</dict>
+	<key>MinimumVersion</key>
+	<string>2.3</string>
+	<key>ParentRecipe</key>
+	<string>com.github.joshua-d-miller.download.UltiMakerCura</string>
+	<key>Process</key>
+	<array>
+		<dict>
+			<key>Processor</key>
+			<string>MunkiImporter</string>
+			<key>Arguments</key>
+			<dict>
+				<key>pkg_path</key>
+				<string>%pathname%</string>
+				<key>repo_subdirectory</key>
+				<string>%MUNKI_REPO_SUBDIR%</string>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>
