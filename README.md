@@ -13,6 +13,11 @@ All parent recipes and processors live in this repo, so no other recipe repos ne
 
 Logi Options+ and Adobe Creative Cloud only ship vendor installer apps. Their `.pkg` recipes build a package with no payload: the vendor installer is bundled with it and a postinstall script runs it silently.
 
+Deprecated (frozen)
+-------------------
+
+These apps are abandoned and Intel-only. Their recipes still run but print a deprecation warning, and they will be removed in a future update: Box Sync, VOIP Connect, Fathom, Drobo Dashboard, ChronoViz and Bookry Uploader.
+
 Shared processors
 -----------------
 
