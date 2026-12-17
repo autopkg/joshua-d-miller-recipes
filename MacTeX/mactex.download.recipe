@@ -12,7 +12,7 @@
 		<string>MacTeX</string>
 	</dict>
 	<key>MinimumVersion</key>
-	<string>0.3.1</string>
+	<string>1.0.4</string>
 	<key>Process</key>
 	<array>
 		<dict>
@@ -38,12 +38,20 @@
 			</dict>
 		</dict>
 		<dict>
+			<key>Comment</key>
+			<string>curl retries a stalled download from mirror.ctan.org, which usually picks another mirror.</string>
 			<key>Processor</key>
 			<string>URLDownloader</string>
 			<key>Arguments</key>
 			<dict>
 				<key>url</key>
 				<string>https://mirror.ctan.org/systems/mac/mactex/MacTeX.pkg</string>
+				<key>curl_opts</key>
+				<array>
+					<string>--retry</string>
+					<string>3</string>
+					<string>--retry-all-errors</string>
+				</array>
 				<key>filename</key>
 				<string>%NAME%.pkg</string>
 			</dict>

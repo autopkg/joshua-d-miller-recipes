@@ -59,15 +59,42 @@ jobs:
 
       - name: Run recipes
         run: |
-          failed=0 timedout=0
+          failed=0 timedout=0 prev_dir="" seed=""
           printf '| Recipe | Result |\n|---|---|\n' > results.md
           # INCLUDE_PRERELEASES only affects macOSLAPS and LAPSLens: test their newest builds.
           while IFS= read -r recipe; do
             echo "::group::$recipe"
-            # 45-minute cap per recipe: a stalled mirror (curl has no stall timeout) skips one recipe, not the job.
+            # Sorting runs each app's download, munki and pkg recipes back to back. Keep the cache within an app;
+            # clear it between apps so the runner's disk doesn't fill.
+            dir=$(dirname "$recipe")
+            if [ "$dir" != "$prev_dir" ]; then
+              rm -rf ~/Library/AutoPkg/Cache/* "$RUNNER_TEMP"/munki_repo/pkgs/*
+              prev_dir=$dir seed=""
+            fi
+            cache=~/Library/AutoPkg/Cache/$(plutil -extract Identifier raw -o - "$recipe")
+            # Munki and pkg recipes start from the file the download recipe just fetched instead of downloading it
+            # again (MacTeX is 6.4 GB). Their download steps still run: the server is asked whether it changed, and
+            # the code signature is checked again.
+            if [ -n "$seed" ] && [ ! -e "$cache/downloads" ]; then
+              mkdir -p "$cache" && cp -cR "$seed" "$cache/downloads"  # -c: APFS clone, uses no extra disk
+              # Mirrors (CTAN) give each copy a different ETag; with only Last-Modified the server can answer "not modified".
+              /usr/local/autopkg/python -c 'import json, sys
+          for p in sys.argv[1:]:
+              d = json.load(open(p)); d.get("http_headers", {}).pop("ETag", None); json.dump(d, open(p, "w"))' "$cache"/downloads/*.info.json || true
+            fi
+            # 45-minute cap per recipe: a slow mirror skips one recipe, not the job.
             # macOS has no `timeout` command; perl's alarm does the same (exit 142 = killed by the alarm).
-            perl -e 'alarm shift; exec @ARGV' 2700 autopkg run -v --search-dir "$GITHUB_WORKSPACE/SharedProcessors" -k INCLUDE_PRERELEASES=YES "$recipe" < /dev/null && rc=0 || rc=$?  # Actions runs bash -e
-            if [ "$rc" -eq 0 ]; then
+            for attempt in 1 2; do
+              perl -e 'alarm shift; exec @ARGV' 2700 autopkg run -v --search-dir "$GITHUB_WORKSPACE/SharedProcessors" -k INCLUDE_PRERELEASES=YES "$recipe" < /dev/null && rc=0 || rc=$?  # Actions runs bash -e
+              # One retry, so a flaky mirror or vendor hiccup doesn't open an issue. Timeouts aren't retried (another 45 minutes).
+              if [ "$rc" -eq 0 ] || [ "$rc" -eq 142 ] || [ "$attempt" -eq 2 ]; then break; fi
+              echo "Failed (exit $rc); retrying once in 30 seconds"
+              sleep 30
+            done
+            if [ "$rc" -eq 0 ] && [ "$attempt" -eq 2 ]; then
+              echo "::warning file=$recipe::passed on retry (flaky download?)"
+              echo "| \`$recipe\` | ✅ on retry |" >> results.md
+            elif [ "$rc" -eq 0 ]; then
               echo "| \`$recipe\` | ✅ |" >> results.md
             elif [ "$rc" -eq 142 ]; then
               # A slow network isn't a broken recipe: warn, don't fail the job or open an issue.
@@ -79,8 +106,7 @@ jobs:
               echo "| \`$recipe\` | ❌ |" >> results.md
               failed=$((failed + 1))
             fi
-            # Keep the runner's disk from filling: caches and imported items are not needed after each run
-            rm -rf ~/Library/AutoPkg/Cache/* "$RUNNER_TEMP"/munki_repo/pkgs/*
+            case "$recipe" in *.download.recipe) [ -d "$cache/downloads" ] && seed="$cache/downloads" ;; esac
             echo "::endgroup::"
           done < ordered.txt
           cat results.md >> "$GITHUB_STEP_SUMMARY"
