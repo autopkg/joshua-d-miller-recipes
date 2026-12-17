@@ -18,7 +18,12 @@ NVivo for Mac is still Intel-only and needs Rosetta 2. Lumivero says it intends 
 Deprecated (frozen)
 -------------------
 
-These apps are abandoned and Intel-only. Their recipes still run but print a deprecation warning, and they will be removed in a future update: Box Sync, VOIP Connect, Fathom, Drobo Dashboard and ChronoViz.
+These apps are abandoned and Intel-only. Their recipes still run but print a deprecation warning, and they will be removed in a future update: 
+- Box Sync
+- VOIP Connect
+- Fathom
+- Drobo Dashboard
+- ChronoViz.
 
 mBlock is also deprecated: Makeblock serves its downloads only after a browser verification puzzle, so its recipe prints a warning and stops without downloading. Import mBlock into Munki by hand until Makeblock offers a direct Mac link.
 
