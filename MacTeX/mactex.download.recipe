@@ -12,7 +12,7 @@
 		<string>MacTeX</string>
 	</dict>
 	<key>MinimumVersion</key>
-	<string>0.3.1</string>
+	<string>1.0.4</string>
 	<key>Process</key>
 	<array>
 		<dict>
@@ -21,18 +21,37 @@
 			<key>Arguments</key>
 			<dict>
 				<key>url</key>
-				<string>https://tug.org/mactex/</string>
+				<string>https://tug.org/mactex/mactex-download.html</string>
 				<key>re_pattern</key>
-				<string>The MacTeX-(?P&lt;version&gt;.*) Distribution</string>
+				<string>The Size is\s+[\d.]+G\s+-\s+(?P&lt;release_date&gt;\d{1,2} [A-Z][a-z]+ \d{4})</string>
 			</dict>
 		</dict>
 		<dict>
+			<key>Comment</key>
+			<string>TUG rebuilds MacTeX during the year without changing its version (the pkg says only "2026"), so the version is the build date from the download page, e.g. 2026.0324, so Munki sees each rebuild as new.</string>
+			<key>Processor</key>
+			<string>com.github.joshua-d-miller.SharedProcessors/DateVersioner</string>
+			<key>Arguments</key>
+			<dict>
+				<key>date_string</key>
+				<string>%release_date%</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>Comment</key>
+			<string>curl retries a stalled download from mirror.ctan.org, which usually picks another mirror.</string>
 			<key>Processor</key>
 			<string>URLDownloader</string>
 			<key>Arguments</key>
 			<dict>
 				<key>url</key>
 				<string>https://mirror.ctan.org/systems/mac/mactex/MacTeX.pkg</string>
+				<key>curl_opts</key>
+				<array>
+					<string>--retry</string>
+					<string>3</string>
+					<string>--retry-all-errors</string>
+				</array>
 				<key>filename</key>
 				<string>%NAME%.pkg</string>
 			</dict>
