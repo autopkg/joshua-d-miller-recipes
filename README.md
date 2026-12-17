@@ -30,8 +30,9 @@ Checks
 Shared processors
 -----------------
 
-`SharedProcessors/` holds two processors:
+`SharedProcessors/` holds three processors:
 
+- `DateVersioner` turns a release date into a version (24 March 2026 -> 2026.0324), for vendors whose rebuilds keep the same version number.
 - `HashVerifier` checks a download against a pinned SHA-256.
 - `URLVersionProber` finds the newest version when a vendor only publishes versioned URLs.
 

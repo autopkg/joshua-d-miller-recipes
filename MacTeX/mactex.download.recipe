@@ -21,9 +21,20 @@
 			<key>Arguments</key>
 			<dict>
 				<key>url</key>
-				<string>https://tug.org/mactex/</string>
+				<string>https://tug.org/mactex/mactex-download.html</string>
 				<key>re_pattern</key>
-				<string>The MacTeX-(?P&lt;version&gt;.*) Distribution</string>
+				<string>The Size is\s+[\d.]+G\s+-\s+(?P&lt;release_date&gt;\d{1,2} [A-Z][a-z]+ \d{4})</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>Comment</key>
+			<string>TUG rebuilds MacTeX during the year without changing its version (the pkg says only "2026"), so the version is the build date from the download page, e.g. 2026.0324, so Munki sees each rebuild as new.</string>
+			<key>Processor</key>
+			<string>com.github.joshua-d-miller.SharedProcessors/DateVersioner</string>
+			<key>Arguments</key>
+			<dict>
+				<key>date_string</key>
+				<string>%release_date%</string>
 			</dict>
 		</dict>
 		<dict>

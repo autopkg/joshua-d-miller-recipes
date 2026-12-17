@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>Description</key>
-	<string>Downloads the latest version of OBS Studio and imports it into Munki.</string>
+	<string>Downloads the latest version of OBS Studio and imports it into Munki. ARCH picks the build (apple or intel); set SUPPORTED_ARCH to match (arm64 or x86_64) so Munki offers it only to those Macs.</string>
 	<key>Identifier</key>
 	<string>com.github.joshua-d-miller.autopkg.munki.OBS</string>
 	<key>Input</key>
@@ -12,6 +12,8 @@
 		<string>apps/obs</string>
 		<key>NAME</key>
 		<string>Open Broadcaster Software</string>
+		<key>SUPPORTED_ARCH</key>
+		<string>arm64</string>
 		<key>pkginfo</key>
 		<dict>
 			<key>catalogs</key>
@@ -26,6 +28,10 @@
 			<string>Open Broadcaster Software</string>
 			<key>name</key>
 			<string>%NAME%</string>
+			<key>supported_architectures</key>
+			<array>
+				<string>%SUPPORTED_ARCH%</string>
+			</array>
             <key>category</key>
             <string>Multimedia</string>
 			<key>unattended_install</key>
